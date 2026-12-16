@@ -87,7 +87,8 @@ ul,ol{margin:0;padding-left:22px}li{margin:4px 0}
 #qa{position:sticky;top:12px}
 @media(max-width:900px){#qa{position:static}}
 #qa h2{font-size:22px}
-#qa .hint{color:var(--mute);font-size:14px;margin:4px 0 12px}
+#qa .hint{color:var(--mute);font-size:14px;margin:4px 0 6px}
+.free{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;margin-bottom:8px;flex-wrap:wrap}.free input{width:20px;height:20px;accent-color:var(--acc)}.free span{font-weight:400;font-size:13px;color:var(--mute)}
 #chat{display:flex;flex-direction:column;gap:10px;max-height:min(58vh,560px);overflow-y:auto;margin-bottom:12px}
 .msg{padding:10px 12px;border-radius:12px;white-space:pre-wrap;font-size:15px}
 .me{align-self:flex-end;background:var(--band);color:#fff;max-width:88%}
@@ -102,7 +103,8 @@ textarea{flex:1;min-height:52px;resize:vertical;padding:10px;border-radius:10px;
 </style>
 <aside class="card" id="qa">
 <h2>질문하기</h2>
-<p class="hint" id="mode">질문을 쓰면 노트와 풀이를 바탕으로 쉽게 답해 줘요.</p>
+<p class="hint" id="mode">질문을 쓰면 쉽게 답해 줘요.</p>
+<label class="free"><input type="checkbox" id="freeT" checked> 자유롭게 답하기 <span>(끄면 수업 노트·풀이 위주로만)</span></label>
 <div id="chat"></div>
 <form id="f">
 <textarea id="q" rows="2" placeholder="예: 과제 12에서 (5)는 왜 (2)−(3)이야?"></textarea>
@@ -112,6 +114,58 @@ textarea{flex:1;min-height:52px;resize:vertical;padding:10px;border-radius:10px;
 </aside>
 </main>
 
+<style>
+.fig{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:var(--panel)}
+.ft{font-size:14px;color:var(--mute);margin-bottom:8px}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.c{min-width:40px;height:38px;padding:0 6px;display:grid;place-items:center;border-radius:6px;background:var(--code);font-variant-numeric:tabular-nums;font-size:15px;border:2px solid transparent}
+.c.pad{background:light-dark(#d9f2e3,#123b27)}
+.c.win{border-color:var(--acc)}
+.c.ctr{background:var(--acc);color:#fff}
+.c.now{background:var(--acc);color:#fff}
+.c.dim{opacity:.35}
+.c.one{background:light-dark(#dbe6ff,#1c3570)}
+.c.up{background:light-dark(#dbe6ff,#1c3570);color:light-dark(#1a3f9e,#9fbcff);font-weight:700}
+.c.down{background:light-dark(#ffe3d6,#4a1f12);color:light-dark(#a8380d,#ffb08a);font-weight:700}
+.rl{margin:8px 0}.rlt{font-size:13px;color:var(--mute);margin-bottom:3px}
+.calc{background:var(--code);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:15px}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.nav button{min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.nav button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.navw{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}.cnt{font-size:14px;color:var(--mute)}
+.gridrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0}
+.g{display:grid;gap:3px}.g .c{min-width:34px;height:32px;font-size:14px}
+.gl{font-size:13px;color:var(--mute);margin-bottom:3px}
+.arrow{font-size:15px;color:var(--mute);text-align:center}
+.chart{width:100%;max-width:560px;height:auto;display:block;margin-top:6px}
+.lsvg{width:240px;max-width:100%;height:auto}
+.pt{border-collapse:collapse;font-size:14px}.pt th,.pt td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:start}
+.big{display:grid;grid-template-columns:repeat(12,22px);gap:2px}
+.bc{width:22px;height:22px;display:grid;place-items:center;font-size:11px;border-radius:3px;background:var(--code);border:2px solid transparent}
+.bc.one{background:light-dark(#dbe6ff,#1c3570)}.bc.ra{background:light-dark(#ffd0de,#5a1430)}.bc.rb{border:2px dashed #2a6fdb}.bc.ctr{outline:2px solid var(--acc)}
+.inp{display:grid;grid-template-columns:repeat(3,64px);gap:4px}
+.inp input,.inp8 input{width:100%;min-height:44px;font-size:16px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.inp8{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-bottom:8px}.inp8 label{font-size:13px;color:var(--mute)}
+.dir{width:170px;height:auto}
+.bfly{width:100%;height:auto;display:block}
+.bars8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0}
+.b8c{position:relative;height:120px;background:var(--code);border-radius:6px}.b8c span{position:absolute;left:20%;right:20%;border-radius:3px}
+.b8t{font-size:12px;text-align:center;color:var(--mute)}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:6px 0}
+.hbl{font-size:14px}.hbt{background:var(--code);border-radius:6px;height:22px;overflow:hidden}.hbt span{display:block;height:100%}.hbv{font-variant-numeric:tabular-nums;text-align:end}
+.vb{display:flex;gap:4px;align-items:flex-end;height:110px}
+.vbc{flex:1;max-width:56px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.vbc span{width:70%;border-radius:4px 4px 0 0;min-height:2px}.vbc em{font-style:normal;font-size:13px}
+.imgb{min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;cursor:pointer;margin-left:auto}
+dialog{width:min(96vw,1100px);max-height:92vh;border:0;border-radius:14px;padding:0;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(5,10,30,.7)}
+.dh{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dh h3{font-size:18px;flex:1}.dh button{min-height:44px;padding:4px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.db{padding:14px;overflow:auto}.db figure{margin:0 0 18px}.db figcaption{font-weight:600;margin-bottom:6px}
+.db img{display:block;max-width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in}
+.db.zoom img{max-width:none;cursor:zoom-out}
+</style>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dh"><h3 id="dlgT">원본</h3><button type="button" id="zoomB">크게 보기</button><button type="button" id="dlgX">닫기</button></div><div class="db" id="dlgB"></div></dialog>
 <script>
 {
 const CH=[
@@ -471,6 +525,231 @@ ans:"X",
 tip:"‘코너’ = 진짜 모서리 모양이 아니라 ‘매칭하기 좋은 특징점’이라는 뜻으로 써요."}
 ];
 
+/* ===== 그림 위젯 ===== */
+const r1=v=>Math.round(v*10)/10;
+const fmtN=v=>Number.isInteger(v)?String(v):(Math.round(v*1000)/1000).toString();
+const cellsRow=(arr,cls=()=>"")=>`<div class="cells">${arr.map((v,i)=>`<span class="c ${cls(i,v)}">${v===null?"?":v}</span>`).join("")}</div>`;
+const rowLab=(t,html)=>`<div class="rl"><div class="rlt">${t}</div>${html}</div>`;
+const navBtns=()=>`<div class="nav"><button type="button" data-a="first">처음</button><button type="button" data-a="prev">◀ 이전</button><button type="button" data-a="next">다음 ▶</button><button type="button" data-a="all">전부 보기</button></div>`;
+function stepper(el,total,draw,start){let k=start==="all"?total-1:0;const go=()=>{el.querySelector(".body").innerHTML=draw(k);el.querySelector(".cnt").textContent=`${k+1} / ${total}`};
+ el.innerHTML=`<div class="body"></div><div class="navw">${navBtns()}<span class="cnt"></span></div>`;
+ el.querySelector(".nav").addEventListener("click",e=>{const a=e.target.dataset.a;if(!a)return;k=a==="first"?0:a==="prev"?Math.max(0,k-1):a==="next"?Math.min(total-1,k+1):total-1;go()});go()}
+function lineChart(series,labels){
+ const W=560,H=190,p=30,all=series.flatMap(s=>s.v),mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1,n=series[0].v.length;
+ const X=i=>p+i*(W-2*p)/(n-1||1),Y=v=>H-p-(v-mn)/rg*(H-2*p);
+ const col=["var(--mute)","var(--acc)","#2a6fdb"];
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${labels}">`+series.map((s,j)=>`<polyline fill="none" stroke="${col[j]}" stroke-width="${j?3:2}" ${j===0?'stroke-dasharray="6 5"':""} points="${s.v.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`+s.v.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${col[j]}"/><text x="${X(i)}" y="${Y(v)-9}" text-anchor="middle" font-size="12" fill="${col[j]}">${fmtN(v)}</text>`).join("")).join("")+
+ series.map((s,j)=>`<rect x="${p+j*150}" y="${H-14}" width="14" height="4" fill="${col[j]}"/><text x="${p+j*150+20}" y="${H-8}" font-size="13" fill="var(--ink)">${s.n}</text>`).join("")+`</svg>`;
+}
+function filt1(P,op){const n=P.length-2,o=[];for(let k=0;k<n;k++){const [a,b,c]=P.slice(k,k+3);o.push(op==="box"?Math.round((a+b+c)/3):op==="median"?[a,b,c].sort((x,y)=>x-y)[1]:a+c-2*b)}return o}
+function padArr(x,pad){return pad==="zero"?[0,...x,0]:pad==="rep"?[x[0],...x,x[x.length-1]]:x.slice()}
+
+const FIG={
+row1d(el,o){
+ const x=o.x,pad=o.pad||"none",op=o.op,P=padArr(x,pad),n=P.length-2,out=filt1(P,op),off=pad==="none"?1:0;
+ const padTxt={zero:"Zero 패딩 (초록 = 0으로 채운 칸)",rep:"Replicate 패딩 (초록 = 끝값 복사)",none:"패딩 없음 (양 끝은 계산 못 함)"}[pad];
+ stepper(el,n,k=>{
+  const [a,b,c]=P.slice(k,k+3);let t;
+  if(op==="box"){const v=(a+b+c)/3;t=`(${a} + ${b} + ${c}) ÷ 3 = ${r1(v)} → <b>${Math.round(v)}</b>`}
+  else if(op==="median"){const s=[a,b,c].sort((p,q)=>p-q);t=`${a}, ${b}, ${c} → 줄 세우기 ${s[0]}, <b>${s[1]}</b>, ${s[2]} → 가운데 <b>${s[1]}</b>`}
+  else t=`왼쪽 ${a} + 오른쪽 ${c} − 2 × 나 ${b} = <b>${a+c-2*b}</b>`;
+  let h=`<div class="ft">${padTxt}</div>`+rowLab("입력",cellsRow(P,i=>(pad!=="none"&&(i===0||i===P.length-1)?"pad ":"")+(i>=k&&i<k+3?"win":"")))+
+   `<div class="calc">${k+1}번째 칸: ${t}</div>`+rowLab(op==="box"?"Box 결과":op==="median"?"Median 결과":"Laplacian 결과",cellsRow(out.map((v,i)=>i<=k?v:null),i=>(i===k?"now ":"")+(i>k?"dim":"")));
+  if(k===n-1){
+   if(op==="lap"&&!o.sharp){const z=[];for(let i=0;i<n-1;i++)if(out[i]*out[i+1]<0)z.push(i);if(z.length)h+=`<div class="calc">부호가 바뀌는 곳(zero crossing): ${z.map(i=>`인덱스 ${i}–${i+1} 사이 (${out[i]} → ${out[i+1]})`).join(", ")}</div>`;else h+=`<div class="calc">부호가 바뀌는 곳이 없어요 → 엣지 없음 (평평한 곳은 0)</div>`}
+   if(o.sharp==="lpf"){const kk=o.k||1,mask=x.map((v,i)=>v-out[i]),g=x.map((v,i)=>v+kk*mask[i]);
+    h+=rowLab("원본",cellsRow(x))+rowLab("마스크 = 원본 − 흐린 것",cellsRow(mask,(i,v)=>v>0?"up":v<0?"down":""))+rowLab(`결과 = 원본 + ${kk}×마스크`,cellsRow(g,(i,v)=>v>x[i]?"up":v<x[i]?"down":""))+lineChart([{n:"원본",v:x},{n:"선명해진 결과",v:g}],"원본과 결과 비교")}
+   if(o.sharp==="lap"){const f=x.slice(off,off+n),g=f.map((v,i)=>v-out[i]);
+    h+=rowLab("원본 (같은 칸만)",cellsRow(f))+rowLab("결과 = 원본 − Laplacian",cellsRow(g,(i,v)=>v>f[i]?"up":v<f[i]?"down":""))+lineChart([{n:"원본",v:f},{n:"선명해진 결과",v:g}],"원본과 결과 비교")}
+  }
+  return h},o.start);
+},
+median2d(el,o){
+ const G=o.g,R=G.length,C=G[0].length,pos=[];for(let r=1;r<R-1;r++)for(let c=1;c<C-1;c++)pos.push([r,c]);
+ stepper(el,pos.length,k=>{const [r,c]=pos[k],w=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)w.push(G[r+i][c+j]);const s=w.slice().sort((a,b)=>a-b);
+  return `<div class="ft">3×3 상자를 올려놓고, 안의 9개를 줄 세워 가운데(5번째)를 골라요.</div><div class="gridrow">${grid(G,(i,j)=>Math.abs(i-r)<=1&&Math.abs(j-c)<=1?"win":"")}</div>
+  <div class="calc">줄 세우기: ${s.map((v,i)=>i===4?`<b>[${v}]</b>`:v).join(", ")} → 가운데 = <b>${s[4]}</b></div>`+
+  rowLab("출력",cellsRow(pos.map((p,i)=>{if(i>k)return null;const ww=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)ww.push(G[p[0]+a][p[1]+b]);return ww.sort((x,y)=>x-y)[4]}),i=>i===k?"now":i>k?"dim":""))},o.start);
+},
+conv2d(el,o){
+ const G=o.g,K=o.k,R=G.length,C=G[0].length,pos=[];for(let r=1;r<R-1;r++)for(let c=1;c<C-1;c++)pos.push([r,c]);
+ const val=([r,c])=>{let s=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)s+=G[r+i][c+j]*K[i+1][j+1];return s};
+ stepper(el,pos.length,k=>{const [r,c]=pos[k],terms=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)terms.push(`${K[i+1][j+1]}×${G[r+i][c+j]}`);
+  return `<div class="ft">커널을 올려놓고 같은 위치끼리 곱한 다음 모두 더해요. 가장자리는 패딩이 없어서 계산 못 해요.</div><div class="gridrow">${grid(G,(i,j)=>Math.abs(i-r)<=1&&Math.abs(j-c)<=1?"win":"","입력")}<span class="arrow">×</span>${grid(K,()=>"",'커널')}</div>
+  <div class="calc">${terms.join(" + ")} = <b>${val(pos[k])}</b></div>`+rowLab("출력",cellsRow(pos.map((p,i)=>i<=k?val(p):null),i=>i===k?"now":i>k?"dim":""))});
+},
+morph(el,o){
+ const A=o.A,R=A.length,C=A[0].length,B=o.B||[[0,-1],[0,0],[0,1]],op=o.op,get=(r,c)=>r>=0&&r<R&&c>=0&&c<C?A[r][c]:0;
+ const res=A.map((row,r)=>row.map((_,c)=>{const v=B.map(([dr,dc])=>get(r+dr,c+dc));return op==="ero"?(v.every(x=>x)?1:0):(v.some(x=>x)?1:0)}));
+ const total=R*C;
+ stepper(el,total,k=>{const r=Math.floor(k/C),c=k%C,v=B.map(([dr,dc])=>get(r+dr,c+dc)),on=B.map(([dr,dc])=>[r+dr,c+dc]);
+  const rule=op==="ero"?`도장 칸 ${v.join(", ")} → 전부 1? ${v.every(x=>x)?"예 → <b>1</b>":"아니오 → <b>0</b>"}`:`도장 칸 ${v.join(", ")} → 1이 하나라도? ${v.some(x=>x)?"예 → <b>1</b>":"아니오 → <b>0</b>"}`;
+  return `<div class="ft">${op==="ero"?"Erosion: 도장(B)이 전부 1 위에 있어야 1":"Dilation: 도장(B)이 1과 하나라도 겹치면 1"} · 판 바깥은 0</div>
+  <div class="gridrow">${grid(A,(i,j)=>(on.some(([a,b])=>a===i&&b===j)?"win ":"")+(i===r&&j===c?"ctr":""),"A")}<span class="arrow">→</span>${grid(res.map((row,i)=>row.map((x,j)=>i*C+j<=k?x:null)),(i,j)=>i*C+j===k?"now":i*C+j>k?"dim":"",op==="ero"?"A ⊖ B":"A ⊕ B")}</div>
+  <div class="calc">(${r}, ${c}) 칸: ${rule}</div>`},o.start);
+},
+chain(el,o){
+ const B=[[0,-1],[0,0],[0,1]],run=(A,op)=>A.map((row,r)=>row.map((_,c)=>{const v=B.map(([dr,dc])=>A[r+dr]?.[c+dc]??0);return op==="ero"?(v.every(x=>x)?1:0):(v.some(x=>x)?1:0)}));
+ el.innerHTML=o.rows.map(([name,ops])=>{let g=o.A,h=grid(g,()=>"","A");for(const op of ops){g=run(g,op);h+=`<span class="arrow">${op==="ero"?"⊖B<br>깎기":"⊕B<br>불리기"} →</span>`+grid(g,()=>"",op==="ero"?"Erosion 후":"Dilation 후")}return `<div class="ft"><b>${name}</b></div><div class="gridrow">${h}</div>`}).join("")+(o.note?`<div class="calc">${o.note}</div>`:"");
+},
+logPairs(el,o){
+ const N=o.n,T=o.T,S=78;const pr=[["위↔아래",[0,1],[2,1]],["왼↔오",[1,0],[1,2]],["↖↘",[0,0],[2,2]],["↗↙",[0,2],[2,0]]];
+ const sg=v=>v>0?1:v<0?-1:0;
+ const info=pr.map(([nm,a,b])=>{const va=N[a[0]][a[1]],vb=N[b[0]][b[1]],diff=sg(va)*sg(vb)<0,d=Math.abs(va-vb);return {nm,a,b,va,vb,diff,d,pass:diff&&d>T}});
+ const cnt=info.filter(i=>i.diff).length,edge=cnt>=2&&info.filter(i=>i.diff).every(i=>i.d>T);
+ const cx=j=>j*S+S/2+2,cy=i=>i*S+S/2+2;
+ let svg=`<svg class="lsvg" viewBox="0 0 ${3*S+4} ${3*S+4}" role="img" aria-label="LoG 주변 8칸">`;
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){const v=N[i][j];svg+=`<rect x="${j*S+2}" y="${i*S+2}" width="${S-4}" height="${S-4}" rx="8" fill="${i===1&&j===1?"var(--soft)":v>0?"light-dark(#e3ecff,#14285a)":v<0?"light-dark(#ffe9e0,#4a1f12)":"var(--code)"}" stroke="var(--line)"/><text x="${cx(j)}" y="${cy(i)+5}" text-anchor="middle" font-size="15" font-weight="${i===1&&j===1?700:400}" fill="var(--ink)">${v}</text>`}
+ for(const p of info)svg+=`<line x1="${cx(p.a[1])}" y1="${cy(p.a[0])}" x2="${cx(p.b[1])}" y2="${cy(p.b[0])}" stroke="${p.pass?"#1d9a5b":"var(--mute)"}" stroke-width="${p.pass?4:1.5}" stroke-dasharray="${p.diff?"":"5 5"}" opacity=".75"/>`;
+ svg+=`</svg>`;
+ el.innerHTML=`<div class="ft">파란 칸 = +, 주황 칸 = −, 회색 = 0. 초록 굵은 선 = 부호가 다르고 차이도 T(${T})보다 큰 쌍</div><div class="gridrow">${svg}<table class="pt"><thead><tr><th>쌍</th><th>값</th><th>부호 다름?</th><th>차이</th></tr></thead><tbody>${info.map(p=>`<tr><td>${p.nm}</td><td>${p.va} ↔ ${p.vb}</td><td>${p.diff?"✔":"✘"}</td><td>${p.diff?`${Math.round(p.d*10000)/10000} ${p.d>T?"> T ✔":"≤ T ✘"}`:"-"}</td></tr>`).join("")}</tbody></table></div>
+ <div class="calc">부호 다른 쌍 ${cnt}개 ${cnt>=2?"(2개 이상 ✔)":"(2개 미만 ✘)"} → <b>${edge?"엣지예요":"엣지가 아니에요"}</b></div>`;
+},
+ssd(el,o){
+ const F=SSDF,P={a:[7,7],b:[5,3],c:[2,8]};let pt=o.pt||"a",dir=o.dir||[0,1];
+ const S=(p,[v,u])=>{let s=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const y=p[0]+i,x=p[1]+j;s+=((F[y+v]?.[x+u]??0)-F[y][x])**2}return s};
+ const DIRS=[[0,1],[0,-1],[1,0],[-1,0]];
+ const draw=()=>{const [y0,x0]=P[pt],[v,u]=dir;
+  const m=(dy,dx)=>[-1,0,1].map(i=>[-1,0,1].map(j=>F[y0+i+dy]?.[x0+j+dx]??0));
+  const A=m(0,0),Bm=m(v,u),D=A.map((r,i)=>r.map((x,j)=>Bm[i][j]-x)),Q=D.map(r=>r.map(x=>x*x));
+  const big=`<div class="big">${F.map((row,y)=>row.map((val,x)=>{const inA=Math.abs(y-y0)<=1&&Math.abs(x-x0)<=1,inB=Math.abs(y-y0-v)<=1&&Math.abs(x-x0-u)<=1;return `<span class="bc${val?" one":""}${inA?" ra":""}${inB?" rb":""}${y===y0&&x===x0?" ctr":""}">${val}</span>`}).join("")).join("")}</div>`;
+  const all=DIRS.map(d=>S(P[pt],d)),mn=Math.min(...all);
+  el.querySelector(".body").innerHTML=`<div class="ft">빨간 칸 = 점 ${pt} 중심 3×3 (원래 영역), 파란 점선 = (v,u) = (${v},${u})만큼 민 영역</div><div class="gridrow">${big}<div>
+  <div class="gridrow">${grid(A,()=>"","① 원래")}<span class="arrow">→</span>${grid(Bm,()=>"","② 민 영역")}</div>
+  <div class="gridrow">${grid(D,()=>"","③ ② − ①")}<span class="arrow">→</span>${grid(Q,()=>"","④ 제곱")}</div></div></div>
+  <div class="calc">⑤ 모두 더하기: S(${v},${u}) = <b>${S(P[pt],dir)}</b></div>
+  <div class="calc">Moravec: 4방향 S = ${DIRS.map((d,i)=>`S(${d[0]},${d[1]})=${all[i]}`).join(", ")} → 최솟값 C = <b>${mn}</b> ${mn>1.5?"> 1.5 → 특징점 ✔":"→ 특징점 아님"}</div>`;
+  el.querySelectorAll("[data-pt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pt===pt));
+  el.querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===dir.join(",")));};
+ el.innerHTML=`<div class="nav">${Object.keys(P).map(k=>`<button type="button" data-pt="${k}">점 ${k}</button>`).join("")}</div><div class="nav">${DIRS.map(d=>`<button type="button" data-d="${d}">(v,u) = (${d[0]},${d[1]})</button>`).join("")}</div><div class="body"></div>`;
+ el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.pt)pt=b.dataset.pt;if(b.dataset.d)dir=b.dataset.d.split(",").map(Number);draw()});draw();
+},
+sobel(el,o){
+ const P=o.p.slice();
+ const KX=[[-1,0,1],[-2,0,2],[-1,0,1]],KY=[[-1,-2,-1],[0,0,0],[1,2,1]];
+ const draw=()=>{const g=(K)=>{let s=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=K[i][j]*P[i*3+j];return s};const dx=g(KX),dy=g(KY);
+  const L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,c=90,R=70;
+  const arrow=(x,y,col,dash)=>`<line x1="${c-x*R}" y1="${c-y*R}" x2="${c+x*R}" y2="${c+y*R}" stroke="${col}" stroke-width="4" ${dash?'stroke-dasharray="7 6"':`marker-end="url(#ah)"`}/>`;
+  el.querySelector(".out").innerHTML=`<div class="calc">dx = X 커널 결과 = <b>${dx}</b>, dy = Y 커널 결과 = <b>${dy}</b></div>
+  <div class="gridrow"><svg class="dir" viewBox="0 0 180 180" role="img" aria-label="gradient와 edge 방향"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs><rect x="2" y="2" width="176" height="176" rx="10" fill="var(--code)"/>${dx||dy?arrow(ux,uy,"var(--acc)")+arrow(-uy,ux,"#2a6fdb",true):""}<circle cx="${c}" cy="${c}" r="4" fill="var(--ink)"/></svg>
+  <div class="calc" style="flex:1"><span style="color:var(--acc)">━▶ gradient 방향</span> (dx, dy) = (${dx}, ${dy}) : 밝기가 가장 많이 커지는 쪽<br><span style="color:#2a6fdb">┅ edge 방향</span> (−dy, dx) = (${-dy}, ${dx}) : 경계선이 놓인 쪽 (gradient에 수직)<br>${dx&&dy?`기울기: gradient ${dy}/${dx}, edge ${-dx}/${dy} (곱하면 −1)`:dx||dy?"":"dx, dy가 모두 0 → 변화가 없어서 엣지 없음"}<br><small>그림의 아래쪽이 +y (이미지 좌표)</small></div></div>`};
+ el.innerHTML=`<div class="ft">3×3 숫자를 바꿔 보세요. 바로 다시 계산돼요.</div><div class="gridrow"><div class="inp">${P.map((v,i)=>`<input type="number" inputmode="numeric" id="${o.id}-${i}" value="${v}" aria-label="칸 ${i+1}">`).join("")}</div>${grid(KX,()=>"","X 커널")}${grid(KY,()=>"","Y 커널")}</div><div class="out"></div>`;
+ el.addEventListener("input",e=>{const i=+e.target.id.split("-").pop();P[i]=Number(e.target.value)||0;draw()});draw();
+},
+butterfly(el,o){
+ const f=o.f.slice();
+ const draw=()=>{const s1=f[0]+f[7],s2=f[1]+f[6],s3=f[2]+f[5],s4=f[3]+f[4],s5=s2-s3,s6=s1-s4,C2=Math.cos(Math.PI/8),C6=Math.cos(3*Math.PI/8);
+  const F2=(s5*C6+s6*C2)/2,F6=(-s5*C2+s6*C6)/2;
+  const W=700,H=330,y=i=>24+i*38,X=[40,230,420,610];
+  const node=(x,yy,t,v,hi)=>`<circle cx="${x}" cy="${yy}" r="17" fill="${hi?"var(--acc)":"var(--panel)"}" stroke="var(--band)" stroke-width="2"/><text x="${x}" y="${yy+5}" text-anchor="middle" font-size="13" font-weight="700" fill="${hi?"#fff":"var(--ink)"}">${v}</text><text x="${x}" y="${yy-22}" text-anchor="middle" font-size="12" fill="var(--mute)">${t}</text>`;
+  const ln=(x1,y1,x2,y2,col,lab)=>`<line x1="${x1+17}" y1="${y1}" x2="${x2-17}" y2="${y2}" stroke="${col}" stroke-width="2"/>`+(lab?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-4}" text-anchor="middle" font-size="12" fill="${col}">${lab}</text>`:"");
+  const pairs=[[0,7],[1,6],[2,5],[3,4]],sums=[s1,s2,s3,s4],pc=["#2a6fdb","#1d9a5b","#c77700","#8a3ffc"];
+  let g="";pairs.forEach(([a,b],k)=>{g+=ln(X[0],y(a),X[1],y(k*2),pc[k])+ln(X[0],y(b),X[1],y(k*2),pc[k])});
+  g+=ln(X[1],y(2),X[2],y(3),"var(--ink)","+")+ln(X[1],y(4),X[2],y(3),"var(--acc)","−")+ln(X[1],y(0),X[2],y(5),"var(--ink)","+")+ln(X[1],y(6),X[2],y(5),"var(--acc)","−");
+  g+=ln(X[2],y(3),X[3],y(2),"var(--ink)","×C6")+ln(X[2],y(5),X[3],y(2),"var(--ink)","×C2")+ln(X[2],y(3),X[3],y(6),"var(--acc)","×(−C2)")+ln(X[2],y(5),X[3],y(6),"var(--ink)","×C6");
+  f.forEach((v,i)=>g+=node(X[0],y(i),"f("+i+")",v));
+  sums.forEach((v,k)=>g+=node(X[1],y(k*2),"("+(k+1)+")",v));
+  g+=node(X[2],y(3),"(5)=(2)−(3)",s5)+node(X[2],y(5),"(6)=(1)−(4)",s6)+node(X[3],y(2),"2F(2)",r1(2*F2),1)+node(X[3],y(6),"2F(6)",r1(2*F6),1);
+  el.querySelector(".out").innerHTML=`<svg class="bfly" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fast 1D DCT 흐름">${g}</svg>
+  <div class="calc">① 짝꿍 더하기: (1)=${s1}, (2)=${s2}, (3)=${s3}, (4)=${s4}<br>② 빼기: (5)=(2)−(3)=${s5}, (6)=(1)−(4)=${s6}<br>③ 2F(2) = (5)·C6 + (6)·C2 = ${s5}·0.383 + ${s6}·0.924 ≈ ${r1(2*F2*100)/100} → <b>F(2) ≈ ${Math.round(F2*1000)/1000}</b><br>③ 2F(6) = −(5)·C2 + (6)·C6 = ${-s5}·0.924 + ${s6}·0.383 ≈ ${r1(2*F6*100)/100} → <b>F(6) ≈ ${Math.round(F6*1000)/1000}</b><br><small>C2 = cos(π/8) ≈ 0.924, C6 = cos(3π/8) ≈ 0.383</small></div>`};
+ el.innerHTML=`<div class="ft">f(0)~f(7) 숫자를 바꿔 보세요. 흐름 그림과 답이 바로 바뀌어요.</div><div class="inp8">${f.map((v,i)=>`<label>f(${i})<input type="number" inputmode="numeric" id="${o.id}-${i}" value="${v}"></label>`).join("")}</div><div class="out"></div>`;
+ el.addEventListener("input",e=>{const i=+e.target.id.split("-").pop();f[i]=Number(e.target.value)||0;draw()});draw();
+},
+dctcos(el){
+ let v=1;const draw=()=>{const vals=[...Array(8)].map((_,j)=>Math.cos((2*j+1)*v*Math.PI/16)),sum=vals.reduce((a,b)=>a+b,0);
+  el.querySelector(".out").innerHTML=`<div class="bars8">${vals.map((x,j)=>`<div class="b8"><div class="b8t">${x.toFixed(2)}</div><div class="b8c"><span style="height:${Math.abs(x)*50}%;${x>=0?"bottom:50%":"top:50%"};background:${x>=0?"#2a6fdb":"var(--acc)"}"></span></div><div class="b8t">j=${j}</div></div>`).join("")}</div>
+  <div class="calc">cos((2j+1)·${v}·π/16) 8개를 더하면 ${sum.toFixed(2)} → 파란 막대(+)와 빨간 막대(−)가 서로 지워져서 <b>0</b>이에요. 모든 칸이 1이면 F(0,${v}) = C(0)·C(${v})·(1+1+…)·(이 합) = <b>0</b></div>`;
+  el.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===v))};
+ el.innerHTML=`<div class="ft">물결 무늬(cos) 8개의 값이에요. v를 바꿔 봐도 합은 항상 0!</div><div class="nav">${[1,2,3,4,5,6,7].map(k=>`<button type="button" data-v="${k}">v = ${k}</button>`).join("")}</div><div class="out"></div><div class="calc">v = 0이면 무늬가 cos(0) = 1로 평평해서 합 = 8 → 그래서 F(0,0)만 0이 아니에요 (= 1/8 × 64 = 8)</div>`;
+ el.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){v=+b.dataset.v;draw()}});draw();
+},
+sigma(el){
+ const g=[[1,1,1],[1,1,1],[1,1,1]];
+ el.innerHTML=`<div class="ft">f(i,j) = 1인 3×3 판. 세로줄(j)마다 곱하는 수 (j+1)이 달라요: 1, 2, 3</div>
+ <div class="gridrow"><div><div class="gl">(1) 칸마다 곱하기: 곱셈 9번</div><div class="g" style="grid-template-columns:repeat(3,auto)">${g.flat().map((_,k)=>`<span class="c win">${k%3+1}×1</span>`).join("")}</div></div>
+ <div><div class="gl">(2) 세로줄을 먼저 더하고 한 번만 곱하기: 곱셈 3번</div><div class="g" style="grid-template-columns:repeat(3,auto)">${g.flat().map(()=>`<span class="c">1</span>`).join("")}${[1,2,3].map(j=>`<span class="c up">합 3</span>`).join("")}${[1,2,3].map(j=>`<span class="c win">${j}×3</span>`).join("")}</div></div></div>
+ <div class="calc">(1) 1+1+1+2+2+2+3+3+3 = <b>18</b>, (2) 3 + 6 + 9 = <b>18</b> → 답은 같고 곱셈만 9번 → 3번</div>`;
+},
+barsCmp(el,o){
+ const mx=Math.max(...o.items.map(i=>i[1]));
+ el.innerHTML=(o.title?`<div class="ft">${o.title}</div>`:"")+o.items.map(([l,v,c])=>`<div class="hb"><div class="hbl">${l}</div><div class="hbt"><span style="width:${v/mx*100}%;background:${c||"var(--band)"}"></span></div><div class="hbv">${v.toLocaleString()}</div></div>`).join("")+(o.note?`<div class="calc">${o.note}</div>`:"");
+},
+noise(el,o){
+ const x=o.x,P=padArr(x,"rep"),bx=filt1(P,"box"),md=filt1(P,"median"),mx=Math.max(...x);
+ const bar=(arr,col)=>`<div class="vb">${arr.map(v=>`<div class="vbc"><span style="height:${v/mx*100}%;background:${col}"></span><em>${v}</em></div>`).join("")}</div>`;
+ el.innerHTML=`<div class="ft">튀는 점(${mx}) 하나가 있는 줄에 1×3 필터를 써 볼게요 (Replicate 패딩).</div>`+rowLab("입력",bar(x,"var(--mute)"))+rowLab("Box (평균)",bar(bx,"#c77700"))+rowLab("Median (가운데)",bar(md,"#1d9a5b"))+
+ `<div class="calc">Box는 튀는 값이 주변까지 번져서 ${Math.max(...bx.filter((_,i)=>x[i]!==mx))} 같은 이상한 값이 생겨요. Median은 튀는 점이 <b>깨끗이 사라져요</b>.</div>`;
+},
+loggauss(el,o){
+ const x=o.x,lap=filt1(padArr(x,"rep"),"lap"),P=padArr(x,"rep"),sm=x.map((_,i)=>Math.round((P[i]+2*P[i+1]+P[i+2])/4)),lap2=filt1(padArr(sm,"rep"),"lap");
+ const zc=a=>{let n=0;for(let i=0;i<a.length-1;i++)if(a[i]*a[i+1]<0)n++;return n};
+ const zcls=a=>i=>(a[i]*a[i+1]<0||(i>0&&a[i-1]*a[i]<0))?"win":"";
+ el.innerHTML=`<div class="ft">진짜 엣지는 가운데 한 곳(10대 → 30대)뿐이에요. 앞뒤의 작은 흔들림은 노이즈예요.</div>`+rowLab("입력 (노이즈 있음)",cellsRow(x))+rowLab(`바로 Laplacian → zero crossing ${zc(lap)}곳`,cellsRow(lap,zcls(lap)))+rowLab("Gaussian [1 2 1]/4로 먼저 부드럽게",cellsRow(sm))+rowLab(`그다음 Laplacian → zero crossing ${zc(lap2)}곳`,cellsRow(lap2,zcls(lap2)))+
+ `<div class="calc">빨간 테두리 = 부호가 바뀌는 칸. 노이즈 때문에 가짜 엣지가 생기는데, Gaussian으로 먼저 부드럽게 하면 가짜가 줄어요. 이 두 단계를 한 커널로 합친 게 LoG!</div>`;
+}
+};
+function grid(G,cls,label){return `<div>${label?`<div class="gl">${label}</div>`:""}<div class="g" style="grid-template-columns:repeat(${G[0].length},auto)">${G.flat().map((v,k)=>{const i=Math.floor(k/G[0].length),j=k%G[0].length;return `<span class="c ${cls(i,j)} ${v===1&&label!=="커널"&&label!=="X 커널"&&label!=="Y 커널"?"one":""}">${v===null?"?":v}</span>`}).join("")}</div></div>`}
+const SSDF=(()=>{const F=[...Array(12)].map(()=>Array(12).fill(0));const on={3:[3],4:[3,4],5:[3,4,5],6:[3,4,5,6],7:[3,4,5,6,7]};for(const r in on)for(const c of on[r])F[r][c]=1;return F})();
+const HWA=[[0,1,0,0,0,0],[0,1,1,0,0,0],[0,1,1,1,0,0],[0,1,1,1,1,0],[1,1,1,0,0,0],[0,0,0,1,1,1]];
+const BRIDGE=[[1,1,1,1,1],[1,1,1,1,1],[0,0,1,0,0],[1,1,1,1,1],[1,1,1,1,1]];
+const LOG19=[[0,1.2058,-4.0212],[0.4038,2.0133,-2.4171],[1.2058,2.8154,-7.2404]];
+const LOGRED=[[-3.2246,-7.2404,-11.2616],[3.2191,5.6308,3.6175],[0,0.4038,2.0133]];
+/* 문제·챕터에 붙는 그림 */
+const PFIG={
+ hw11:[["dctcos",{}]],
+ hw12:[["butterfly",{f:[0,1,2,3,3,2,1,0]}]],
+ hw13:[["sigma",{}]],
+ hw14:[["row1d",{x:[110,132,144,151,119],pad:"zero",op:"box"}],["row1d",{x:[110,132,144,151,119],pad:"rep",op:"box"}]],
+ hw15:[["row1d",{x:[100,100,120,100,100],pad:"rep",op:"box",sharp:"lpf",k:1}]],
+ hw16:[["median2d",{g:[[4,4,3,5],[2,255,3,4],[5,2,4,4]]}]],
+ hw17:[["row1d",{x:[10,10,10,10,20,20,20,12,12,12],pad:"rep",op:"lap"}]],
+ hw18:[["row1d",{x:[10,10,10,10,20,20,20,12,12,12],pad:"none",op:"lap",sharp:"lap"}]],
+ hw19:[["logPairs",{n:LOG19,T:1}]],
+ hw20:[["morph",{A:HWA,op:"ero"}]],
+ hw21:[["morph",{A:HWA,op:"dil"}]],
+ hw22:[["ssd",{pt:"a",dir:[0,1]}]],
+ "p-dct-mul":[["barsCmp",{title:"곱셈 횟수 비교",items:[["4×4 2D 직접",512,"var(--acc)"],["4×4 1D 두 번",128,"#1d9a5b"],["8×8 2D 직접",8192,"var(--acc)"],["8×8 1D 두 번",1024,"#1d9a5b"]],note:"막대 길이 = 곱셈 횟수. 1D 두 번이 4×4에서 4배, 8×8에서 8배 적어요 (N배 적음)."}]],
+ "p-dct":[["dctcos",{}],["butterfly",{f:[0,1,2,3,3,2,1,0]}]],
+ "p-median-rep":[["row1d",{x:[10,12,255,11,13],pad:"rep",op:"median"}]],
+ "p-median-lpf":[["noise",{x:[10,10,10,255,10,10,10]}]],
+ "p-box":[["row1d",{x:[30,60,90],pad:"rep",op:"box"}]],
+ "p-lpf-sharp":[["row1d",{x:[100,100,120,100,100],pad:"rep",op:"box",sharp:"lpf",k:1,start:"all"}]],
+ "p-median-sharp":[["row1d",{x:[100,100,120,100,100],pad:"rep",op:"median",sharp:"lpf",k:1}]],
+ "p-gauss-random":[["noise",{x:[10,10,10,255,10,10,10]}]],
+ "p-median-sp":[["noise",{x:[10,10,10,255,10,10,10]}]],
+ "p-lap-hpf":[["row1d",{x:[50,50,50,50,50],pad:"rep",op:"lap",start:"all"}],["row1d",{x:[10,10,10,50,50,50],pad:"rep",op:"lap",start:"all"}]],
+ "p-lap-sharp":[["row1d",{x:[10,10,20,20],pad:"none",op:"lap",sharp:"lap"}]],
+ "p-log-gauss":[["loggauss",{x:[10,12,9,11,10,30,31,29,30]}]],
+ "p-sobel":[["sobel",{p:[10,10,50,10,10,50,10,10,50],id:"sb1"}]],
+ "p-log-edge":[["logPairs",{n:LOGRED,T:1}]],
+ "p-open-conn":[["chain",{A:BRIDGE,rows:[["Opening (깎기 → 불리기)",["ero","dil"]],["Closing (불리기 → 깎기)",["dil","ero"]]],note:"가운데 한 칸짜리 다리가 Opening에서는 끊어지고(연결 감소), Closing에서는 남아요."}]],
+ "p-ero-dil-draw":[["chain",{A:HWA,rows:[["Opening",["ero","dil"]],["Closing",["dil","ero"]]]}]],
+ "p-corner-ox":[["ssd",{pt:"a",dir:[0,1]}]]
+};
+const SFIG={
+ ch04:[["butterfly",{f:[0,1,2,3,3,2,1,0]}],["barsCmp",{title:"8×8 DCT 곱셈 횟수",items:[["2D 직접",8192,"var(--acc)"],["1D 두 번",1024,"#1d9a5b"],["Fast 1D DCT 8줄×2",320,"#2a6fdb"]],note:"Fast 1D DCT는 8점에 곱셈 20번 → 가로 8줄 + 세로 8줄 = 320번"}]],
+ "ch05-1":[["conv2d",{g:[[2,2,2,2],[5,5,6,6],[6,7,7,7],[8,7,9,9]],k:[[1,1,1],[1,2,1],[1,1,1]]}]],
+ "ch05-2":[["row1d",{x:[110,132,144,151,119],pad:"zero",op:"box"}],["noise",{x:[10,10,10,255,10,10,10]}]],
+ "ch06-1":[["row1d",{x:[10,10,10,10,20,20,20,12,12,12],pad:"rep",op:"lap"}]],
+ "ch06-2":[["sobel",{p:[10,10,50,10,10,50,10,10,50],id:"sb0"}],["logPairs",{n:LOGRED,T:1}]],
+ ch07:[["morph",{A:HWA,op:"ero"}],["chain",{A:BRIDGE,rows:[["Opening",["ero","dil"]],["Closing",["dil","ero"]]]}]],
+ ch08:[["ssd",{pt:"b",dir:[0,1]}]]
+};
+let FIGQ=[];
+const figPh=list=>list?`<div class="lab">그림으로 보기</div>`+list.map(f=>{FIGQ.push(f);return `<div class="fig" data-f="${FIGQ.length-1}"></div>`}).join(""):"";
+function mountFigs(root){root.querySelectorAll(".fig[data-f]").forEach(el=>{const [k,o]=FIGQ[+el.dataset.f];try{FIG[k](el,o)}catch(err){el.textContent="그림을 그리지 못했어요."}})}
+/* 원본 이미지 */
+const IMGS={
+ hw11:[["img/hw11-q.webp","과제 11 문제"],["img/hw11-sol.webp","교수님 풀이"]],
+ hw12:[["img/hw12-q.webp","과제 12 문제"],["img/hw12-sol.webp","교수님 풀이 (F(6))"],["img/hw12-ex.webp","교수님 예제 (F(2))"]],
+ hw13:[["img/hw13-q.webp","과제 13 문제 (시그마 규칙)"],["img/hw13-sol.webp","교수님 풀이"]],
+ hw14:[["img/hw14.webp","과제 14 문제 + 교수님 풀이"]],hw15:[["img/hw15.webp","과제 15 문제 + 교수님 풀이"]],
+ hw16:[["img/hw16.webp","과제 16 문제 + 교수님 풀이"]],hw17:[["img/hw17.webp","과제 17 문제 + 교수님 풀이"]],
+ hw18:[["img/hw18.webp","과제 18 문제 + 교수님 풀이"]],hw19:[["img/hw19.webp","과제 19 문제 + 교수님 풀이"]],
+ hw20:[["img/hw20.webp","과제 20 문제 + 교수님 풀이"]],hw21:[["img/hw21.webp","과제 21 문제 + 교수님 풀이"]],
+ hw22:[["img/hw22-q.webp","과제 22 문제"],["img/hw22-mine.webp","내가 푼 풀이"]]
+};
+
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const plain=s=>String(s).replace(/<[^>]+>/g,"").replace(/^CODE:/,"");
@@ -495,14 +774,14 @@ function sumView(){
   CH.map(c=>`<div class="exam"><h3>${c.tab}</h3><ul>${c.exam.map(e=>`<li>${e}</li>`).join("")}</ul></div>`).join("")+
   `<div class="sec"><h3>교수님·선배 말씀</h3><ul><li>외우지 말고 푸는 방법을 알기. 숫자·점·모양을 바꿔서 냄.</li><li>과제로 나간 건 개념 안 보고도 풀 수 있어야 함. 논술형은 과제 그대로 나왔다는 후기.</li><li>문제가 영어로 나옴. 객관식·주관식·O/X·논술형. 풀이 과정을 자세히 쓰면 부분점수.</li><li>컬러 이미지: RGB 각각 적용, 또는 YUV로 바꿔 Y에만 적용 후 다시 RGB.</li></ul></div>`;
  const c=CH.find(x=>x.id===cur);
- return `<h2>${c.tab.split(" ")[0]} · ${c.title}</h2><p class="one">${c.one}</p><div class="exam"><h3>시험 포인트</h3><ul>${c.exam.map(e=>`<li>${e}</li>`).join("")}</ul></div>`+
+ return `<h2>${c.tab.split(" ")[0]} · ${c.title}</h2><p class="one">${c.one}</p><div class="exam"><h3>시험 포인트</h3><ul>${c.exam.map(e=>`<li>${e}</li>`).join("")}</ul></div>`+figPh(SFIG[c.id])+
   c.secs.map(([t,it])=>`<div class="sec"><h3>${t}</h3>${list(it)}</div>`).join("")+
   `<div class="chips">${c.qs.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
 }
 function card(p){
- return `<div class="prob" id="${p.id}"><div class="hd"><span class="tag">${p.no}</span><span class="tag src">${esc(p.src)}</span><h3>${p.title}</h3></div>
+ return `<div class="prob" id="${p.id}"><div class="hd"><span class="tag">${p.no}</span><span class="tag src">${esc(p.src)}</span><h3>${p.title}</h3>${IMGS[p.id]?`<button type="button" class="imgb" data-img="${p.id}">${p.id==="hw22"?"원본 보기 (내 풀이)":"교수님 풀이 원본 보기"}</button>`:""}</div>
  <div class="lab">문제</div><div class="qbox">${p.q}</div>
- <div class="lab">풀이 방식</div><div class="steps">${list(p.steps,"ol")}</div>
+ <div class="lab">풀이 방식</div><div class="steps">${list(p.steps,"ol")}</div>${figPh(PFIG[p.id])}
  <div class="ans${hideAns?" hide":""}"><div class="lab">정답</div><div class="val">${p.ans.startsWith("CODE:")?`<pre>${esc(p.ans.slice(5))}</pre>`:p.ans}</div></div>
  <div class="tip">기억하기: ${p.tip}</div>
  <div class="pbtns"><button type="button" data-ask="${p.id}">이 문제 질문하기</button></div></div>`;
@@ -523,10 +802,10 @@ function logView(){
 }
 function fmt(t){return new Date(t).toLocaleString("ko-KR",{month:"long",day:"numeric",weekday:"short",hour:"numeric",minute:"2-digit"})}
 function show(){
- const v=$("view");
+ const v=$("view");FIGQ=[];
  v.innerHTML=seg==="sum"?sumView():seg==="hw"?probView(HW,"과제 풀이"):seg==="past"?probView(PAST,"기출 풀이"):logView();
  if(seg==="log")for(const d of v.querySelectorAll("details")){const e=LOG.find(x=>x.id===d.dataset.id);d.querySelector(".qq").textContent=e.q;d.querySelector(".aa").textContent=e.a}
- tabs();renderChat();
+ mountFigs(v);tabs();renderChat();
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.id;saveUI();show()});
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg=b.dataset.s;saveUI();show();$("view").scrollIntoView({block:"start",behavior:"smooth"})});
@@ -535,8 +814,16 @@ $("view").addEventListener("click",e=>{
  const a=e.target.closest("[data-ask]");if(a){const p=[...HW,...PAST].find(x=>x.id===a.dataset.ask);$("q").value=`[${p.no} ${plain(p.title)}] `;$("q").focus();$("qa").scrollIntoView({block:"nearest",behavior:"smooth"});return}
  if(e.target.id==="hideBtn"){hideAns=!hideAns;show();return}
  const h=e.target.closest(".ans.hide .val");if(h){h.parentElement.classList.remove("hide");return}
- const d=e.target.closest("[data-del]");if(d)delLog(d.dataset.del);
+ const d=e.target.closest("[data-del]");if(d){delLog(d.dataset.del);return}
+ const im=e.target.closest("[data-img]");if(im)openImg(im.dataset.img);
 });
+function openImg(id){const p=HW.find(x=>x.id===id),L=IMGS[id];$("dlgT").textContent=`${p.no} 원본`;$("dlgB").classList.remove("zoom");$("zoomB").textContent="크게 보기";
+ $("dlgB").innerHTML=L.map(([s,c])=>`<figure><figcaption>${esc(c)}</figcaption><img src="${s}" alt="${esc(c)}" loading="lazy"></figure>`).join("");
+ try{$("dlg").showModal()}catch(_){$("dlg").setAttribute("open","")}}
+const zt=()=>{const z=$("dlgB").classList.toggle("zoom");$("zoomB").textContent=z?"화면에 맞추기":"크게 보기"};
+$("zoomB").addEventListener("click",zt);$("dlgB").addEventListener("click",e=>{if(e.target.tagName==="IMG")zt()});
+$("dlgX").addEventListener("click",()=>{try{$("dlg").close()}catch(_){$("dlg").removeAttribute("open")}});
+$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("dlgX").click()});
 $("toLog").addEventListener("click",()=>{seg="log";saveUI();show();$("view").scrollIntoView({block:"start",behavior:"smooth"})});
 
 /* 기록 저장: 가능하면 계정에, 아니면 이 브라우저에 */
@@ -575,11 +862,14 @@ async function ask(){
  if(!sample){answer=offline(q);bubble("bot",answer,"노트 검색")}
  else{
   const out=bubble("bot","생각하는 중…","답변");
-  const sys=`너는 성신여대 컴퓨터 비전(이규중 교수님) 기말고사를 준비하는 학생의 과외 선생님이야. 초등학생에게 가르치듯 아주 쉬운 말과 비유로, 짧고 친절하게 한국어로 답해. 아래 노트와 과제·기출 풀이가 수업 내용이야. 노트와 풀이에 있는 방법·숫자를 우선 쓰고, 계산은 단계별로 숫자를 보여 줘. 관련 챕터나 문제 번호(예: ch07, 과제 20)를 앞에 붙여. 시험에 나온다고 표시된 내용이면 "시험 포인트"라고 알려 줘. 노트에 없는 내용은 일반 지식으로 답하되 "수업 노트에는 없는 내용"이라고 밝혀. 마크다운 기호(#, **) 없이 평문으로, 줄바꿈과 •만 써.\n\n학생이 보고 있는 범위: ${chName(ch)}\n\n=== 요약 노트 ===\n${inCh(CH).map(notesText).join("\n\n")}\n\n=== 과제 풀이 ===\n${inCh(HW).map(probText).join("\n\n")}\n\n=== 기출 풀이 ===\n${inCh(PAST).map(probText).join("\n\n")}`;
+  const free=$("freeT").checked;
+  const sys=`너는 컴퓨터 비전 기말고사를 준비하는 대학생의 과외 선생님이자, 컴퓨터 비전·영상처리·수학·프로그래밍을 두루 잘 아는 Claude야. 초등학생에게 가르치듯 아주 쉬운 말과 비유로, 친절하게 한국어로 답해.
+${free?`학생의 질문에 네 지식을 마음껏 써서 충분히 자세하게 답해. 아래 노트와 과제·기출 풀이는 이 수업(성신여대 이규중 교수님)의 내용이니 참고 자료로 써. 수업 범위 밖의 개념, 배경 원리, 다른 예시, 직관적인 비유, 추가 연습 문제, 시험 대비 팁까지 자유롭게 설명해도 돼. 다만 수업 노트와 다르게 설명하는 부분(기호, 부호, 계산 순서 등)이 있으면 "수업 방식은 이렇다"고 함께 알려 줘서 시험에서 헷갈리지 않게 해.`:`아래 노트와 과제·기출 풀이의 방법과 숫자를 우선 써서 답하고, 노트에 없는 내용이면 "수업 노트에는 없는 내용"이라고 밝혀.`}
+계산은 단계별로 숫자를 보여 줘. 관련 챕터나 문제 번호(예: ch07, 과제 20)가 있으면 알려 주고, 시험에 나온다고 표시된 내용이면 "시험 포인트"라고 알려 줘. 마크다운 기호(#, **) 없이 평문으로, 줄바꿈과 •만 써.\n\n학생이 보고 있는 범위: ${chName(ch)}\n\n=== 요약 노트 ===\n${inCh(CH).map(notesText).join("\n\n")}\n\n=== 과제 풀이 ===\n${inCh(HW).map(probText).join("\n\n")}\n\n=== 기출 풀이 ===\n${inCh(PAST).map(probText).join("\n\n")}`;
   const msgs=[...chats[ch].slice(-10),{role:"user",content:q}];
   const input=[{role:"user",content:sys+"\n\n=== 질문 ===\n"+msgs[0].content},...msgs.slice(1)];
   try{
-   const r=await sample(input,{cache:false,onText:({text})=>{out.textContent=text;$("chat").scrollTop=1e9}});
+   const r=await sample(input,{cache:false,modelTier:free?"complex":"default",onText:({text})=>{out.textContent=text;$("chat").scrollTop=1e9}});
    answer=r.text;out.textContent=answer;
   }catch(e){
    if(e&&e.code==="not_granted"){sample=null;answer=offline(q);out.textContent=answer;out.previousSibling.textContent="노트 검색";$("mode").textContent="Claude 연결이 허용되지 않아 노트 검색으로 답해요."}
@@ -599,7 +889,7 @@ $("clr").addEventListener("click",()=>{chats[cur]=[];renderChat()});
 LOG=lsLoad();
 show();
 (async()=>{try{sample=await window.claude?.use?.("sample")}catch(_){sample=null}
- $("mode").textContent=sample?"Claude가 노트와 풀이를 바탕으로 쉽게 답해 줘요. 질문은 챕터별로 기록돼요.":"지금은 노트 검색으로 답해요 (Claude 연결 없음).";})();
+ $("mode").textContent=sample?"Claude가 자기 지식과 수업 노트를 함께 써서 답해 줘요. 질문은 챕터별로 기록돼요.":"지금은 노트 검색으로 답해요 (Claude 연결 없음).";})();
 (async()=>{
  try{
   const [db,user]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")]);
