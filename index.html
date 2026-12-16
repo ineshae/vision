@@ -148,6 +148,8 @@ textarea{flex:1;min-height:52px;resize:vertical;padding:10px;border-radius:10px;
 .inp8{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-bottom:8px}.inp8 label{font-size:13px;color:var(--mute)}
 .dir{width:170px;height:auto}
 .bfly{width:100%;height:auto;display:block}
+.dcp{flex:1 1 260px;max-width:360px}.dcp svg{width:100%;height:auto;display:block}.dct{font-size:14px;margin-top:4px}
+.bas{width:min(100%,416px);height:auto;cursor:pointer;background:var(--code);border-radius:8px}.bas1{width:160px;height:160px;border-radius:8px;display:block}
 .bars8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0}
 .b8c{position:relative;height:120px;background:var(--code);border-radius:6px}.b8c span{position:absolute;left:20%;right:20%;border-radius:3px}
 .b8t{font-size:12px;text-align:center;color:var(--mute)}
@@ -170,17 +172,19 @@ dialog::backdrop{background:rgba(5,10,30,.7)}
 {
 const CH=[
 {id:"ch04",tab:"ch04 DFT·DCT",title:"이미지 변환 (Fourier, DCT)",one:"이미지를 ‘여러 주파수(물결)의 가중치 합’으로 바꾸는 게 변환이에요. DCT는 허수 없이 cos만 쓰고, 8×8 블록으로 나눠 계산하며, 1D DCT를 두 번 하면 계산이 훨씬 줄어요.",
-exam:["<b>기저함수(직교, norm 1)부터 시험 범위</b>","<b>DCT 시그마 관련 기본 계산을 낼 수도 있음</b>","<b>용어: DC(F(0,0)) / AC(나머지)</b>","<b>1D DCT로 2D DCT: 연산량이 왜 줄어드는지 ‘어떻게 했는지’ 시험 나옴</b>","<b>Fast 1D DCT F(2), F(6): 과제 문제 낼 것</b>"],
+exam:["<b>시험 범위: PDF 6쪽(기저함수)부터, 특히 10쪽 DFT부터 본격적으로 나와요. 15쪽에 ‘여기까지 시험’, 16~19쪽(1D DCT로 2D DCT, Fast DCT)도 따로 시험 표시</b>","<b>[11쪽 · 기말] DCT 시그마 기본 계산이 나올 수 있어요. 시그마 관련 내용은 기저함수(basis function) 정의를 떠올리며 풀기</b>","<b>[11쪽] i, j 기준으로 시그마를 재배치하면 1D, 1D로 나눠 계산할 수 있어요 (시그마를 다 하고 2D transform을 재배치)</b>","<b>[13쪽 · 기말 · 용어 알아두기] DC = Direct Current(직류): 항상 일정한 값 → F(0,0). AC = Alternating Current(교류): 주기적으로 바뀌는 값 → F(0,0)을 뺀 나머지 전부</b>","<b>[13쪽] F(0,0) = (1/√N)(1/√M)·ΣΣ f(i,j): cos(0) = 1이라 그냥 다 더한 것 → 픽셀 평균과 거의 같은 값</b>","<b>1D DCT로 2D DCT: 연산량이 왜 줄어드는지 ‘어떻게 했는지’ 시험 나옴</b>","<b>Fast 1D DCT F(2), F(6): 과제 문제 낼 것</b>"],
 secs:[
 ["변환이란",["공간 영역(픽셀) ↔ 주파수 영역. 변환·역변환해도 정보 손실 없음.","Fourier: 주기 함수 = sin, cos의 가중치 합. 주기를 무한대로 보면 어떤 함수든 가능.","예: f(x) = 0.2cos8θ + 0.4cos4θ + 0.3cos2θ + 1cosθ → 변환 결과 = 계수 0.2, 0.4, 0.3, 1"]],
 ["기저함수 (시험)",["① 서로 직교: 다른 기저함수를 섞어도 만들 수 없음, 내적 = 0","② 크기(norm) = 1","비유: V=(1,0), U=(0,1)로 (3,2) = 3V + 2U","픽셀 값(intensity)이 신호. 천천히 변하면 저주파, 빨리 변하면 고주파","디지털 이미지는 샘플링·양자화된 이산 신호 → DFT, DCT"]],
-["DFT",["F(u) = (1/M) Σ f(x)·e^(−j2πxu/M), e^(jx) = cos x + j sin x","u = 0 ~ M−1 → 계수는 픽셀 수만큼","결과 그림: 밝을수록 큰 값, 가운데가 저주파","허수 때문에 위상(phase) 이해가 어려워서 DCT를 주로 씀"]],
-["DCT",["F(u,v) = C(u)C(v) ΣΣ f(i,j)·cos((2i+1)uπ/2N)·cos((2j+1)vπ/2M)","C(u) = √(1/N) (u=0), √(2/N) (그 외)","결과 그림: 왼쪽 위 = 최저 주파수, 오른쪽 아래 = 최고 주파수","F(0,0) ≈ 픽셀 평균 = <b>DC</b>, 나머지 = <b>AC</b>"]],
-["블록 기반 DCT",["계산량·메모리↓, 병렬 처리. 압축에 많이 씀 (JPEG 8×8, H.264 4×4·8×8, HEVC ~32×32)","에너지 집중: 에너지가 대부분 저주파에 모임 → 고주파 작은 값은 양자화로 버려도 됨"]],
+["10쪽 DFT (여기부터 시험)",["F(u) = (1/M) Σ f(x)·e^(−j2πxu/M), e^(jx) = cos x + j sin x","u = 0 ~ M−1 → 계수 개수 = 픽셀 개수. 256×256 이미지면 결과도 256×256 (필기: ‘개수 크기’)","결과 그림: 밝을수록 큰 값. <b>가운데가 저주파</b>, 바깥으로 갈수록 고주파 (필기: 가운데는 주기가 길어짐)","실수부와 허수부 사이 각도 = 위상(phase). 이해하기 어려워서 허수 없는 DCT를 주로 다뤄요."]],
+["11쪽 DCT 식 읽는 법 (기말)",["<b>정변환:</b> F(u,v) = C(u)·C(v)·ΣΣ f(i,j)·cos((2i+1)uπ/2N)·cos((2j+1)vπ/2M) → 픽셀(f)에 무늬(cos)를 곱해 다 더해서 ‘무늬가 얼마나 들어 있나(계수 F)’를 구해요.","<b>역변환:</b> f(i,j) = ΣΣ C(u)·C(v)·F(u,v)·cos(…)·cos(…) → 계수(F)만큼 무늬를 섞어서 원래 그림을 다시 만들어요. 이게 <b>기저함수의 정의</b>: 그림 = Σ (계수 × 기저함수)","C(u) = √(1/N) (u=0일 때), √(2/N) (그 외). C(v)도 같은 방식 (N 대신 M)","<b>시그마 계산 요령:</b> cos((2i+1)uπ/2N)은 i만, cos((2j+1)vπ/2M)은 j만 들어 있어요. 그래서 i, j 기준으로 재배치하면 j 시그마(1D) 먼저, i 시그마(1D) 나중으로 나눌 수 있어요 → 과제 13의 원리","푸리에와 비교하면 DCT 계수에는 허수가 없어요."]],
+["12쪽 DCT 결과 그림",["DCT 결과도 256×256. 밝을수록 큰 값","<b>왼쪽 위 = 가장 낮은 주파수</b>, <b>오른쪽 아래 = 가장 높은 주파수</b> (DFT는 가운데가 저주파였던 것과 다름!)"]],
+["13쪽 DC와 AC (기말 · 용어 알아두기)",["왼쪽 위 끝 = F(0,0). u = 0, v = 0이면 cos(0) = 1","그래서 F(0,0) = (1/√N)·(1/√M)·ΣΣ f(i,j) → 픽셀을 그냥 다 더한 것 → <b>픽셀 평균과 거의 같아요</b>","<b>DC (Direct Current, 직류)</b>: 전류 방향이 항상 일정 → 그래프가 평평한 직선. 이미지에서는 F(0,0) = 전체 평균 밝기","<b>AC (Alternating Current, 교류)</b>: 전류 방향이 주기적으로 바뀜 → 그래프가 물결. 이미지에서는 F(0,0)을 뺀 나머지 F(u,v) = 무늬·디테일","필기: ‘F(0,0)와 그리는 것’ → DC 그래프(평평한 선)와 F(0,0)을 연결해서 기억하기"]],
+["14쪽 8×8 블록 DCT 기저함수",["계산량·메모리↓, 병렬 처리. 압축에 많이 씀 (JPEG 8×8, H.264 4×4·8×8, HEVC ~32×32)","8×8 기저함수 64개 그림: 왼쪽 위 = 최저 주파수(평평한 판), 오른쪽 아래 = 최고 주파수(촘촘한 체크무늬)","<b>첫 줄은 x(가로)로만</b> 무늬가 바뀌고, <b>첫 열은 y(세로)로만</b> 바뀌어요. 가운데는 복잡해 보여도 가로 무늬 × 세로 무늬를 곱한 것 (필기: 한 줄만으로 기저?)"]],
+["15쪽 에너지 집중 (여기까지 시험)",["자연 이미지의 DCT 계수는 에너지가 대부분 저주파(왼쪽 위)에 모여요 = energy compaction","고주파의 아주 작은 값은 양자화로 버려도 티가 안 나요 → 압축의 원리"]],
 ["1D DCT로 2D DCT (시험)",["분리성: 가로 1D DCT → 세로 1D DCT = 2D DCT와 같은 결과","2D 직접: 계수 64개 × 픽셀 64개 × cos 2번 = 64×64×2 = <b>8,192</b>","1D 두 번: (8줄×8계수×8) + (8×8×8) = 512 + 512 = <b>1,024</b> → 8배 적음"]],
 ["Fast 1D DCT (과제 문제)",["cos(x+π) = −cos(x)로 같은 cos끼리 묶음. cos(15π/8) = −cos(9π/8) = −cos(7π/8) = cos(π/8)","2F(2) = {f0 − f4 + f7 − f3}·cos(π/8) + {f1 − f2 − f5 + f6}·cos(3π/8)","2F(6) = {f0 − f4 + f7 − f3}·cos(3π/8) − {f1 − f2 − f5 + f6}·cos(π/8)","C2 = cos(2π/16) = cos(π/8), C6 = cos(6π/16) = cos(3π/8)","8점 Fast 1D DCT = 곱셈 20 + 덧셈 26 (일반 1D DCT는 곱셈 64)"]]
-],qs:["DC랑 AC가 뭐야?","2D DCT 곱셈 수 8192랑 1024 어떻게 나와?","Fast DCT로 F(2) 구하는 예제 하나 풀어줘"]},
-
+],qs:["DC랑 AC가 뭐야?","DCT 역변환이 왜 기저함수 정의야?","DFT 결과랑 DCT 결과 그림에서 저주파 위치가 왜 달라?","2D DCT 곱셈 수 8192랑 1024 어떻게 나와?"]},
 {id:"ch05-1",tab:"ch05-1 Convolution",title:"이미지 필터와 Convolution",one:"이미지 필터 = 작은 숫자판(커널)을 이미지 위에서 한 칸씩 옮기며 같은 위치끼리 곱하고 모두 더하는 계산이에요.",
 exam:["시험 표시는 적지만, 뒤 챕터 계산(패딩, Sobel, Harris)이 전부 이 계산 위에 있어요."],
 secs:[
@@ -655,6 +659,26 @@ butterfly(el,o){
  el.innerHTML=`<div class="ft">f(0)~f(7) 숫자를 바꿔 보세요. 흐름 그림과 답이 바로 바뀌어요.</div><div class="inp8">${f.map((v,i)=>`<label>f(${i})<input type="number" inputmode="numeric" id="${o.id}-${i}" value="${v}"></label>`).join("")}</div><div class="out"></div>`;
  el.addEventListener("input",e=>{const i=+e.target.id.split("-").pop();f[i]=Number(e.target.value)||0;draw()});draw();
 },
+dcac(el){
+ const W=300,H=150,o=20,mid=H/2+10,wave=[...Array(61)].map((_,k)=>{const x=o+k*(W-2*o)/60;return x+","+(mid-38*Math.sin(k/60*4*Math.PI))}).join(" ");
+ const panel=(t,sub,body,col)=>`<div class="dcp"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t}"><rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="var(--code)"/><line x1="${o}" y1="${H-18}" x2="${W-o}" y2="${H-18}" stroke="var(--mute)"/><line x1="${o}" y1="22" x2="${o}" y2="${H-18}" stroke="var(--mute)"/><text x="${o+4}" y="20" font-size="12" fill="var(--mute)">값</text><text x="${W-o-10}" y="${H-5}" font-size="12" fill="var(--mute)">t</text>${body}</svg><div class="dct"><b style="color:${col}">${t}</b><br>${sub}</div></div>`;
+ el.innerHTML=`<div class="ft">13쪽 그림을 다시 그렸어요. 기말에 용어로 나와요!</div><div class="gridrow">`+
+ panel("DC = Direct Current (직류)","항상 일정한 값 → 평평한 선<br>이미지: <b>F(0,0)</b> = 평균 밝기",`<line x1="${o}" y1="${mid-30}" x2="${W-o}" y2="${mid-30}" stroke="var(--acc)" stroke-width="4"/>`,"var(--acc)")+
+ panel("AC = Alternating Current (교류)","주기적으로 바뀌는 값 → 물결<br>이미지: <b>F(0,0) 말고 나머지</b> = 무늬·디테일",`<polyline fill="none" stroke="#2a6fdb" stroke-width="4" points="${wave}"/>`,"#2a6fdb")+`</div>`;
+},
+basis(el){
+ let sel=[0,0];const T=8,Z=6;
+ el.innerHTML=`<div class="ft">8×8 DCT 기저함수 64개 (14쪽). 칸을 누르면 크게 보여요. 흰색 = +, 검은색 = −</div><div class="gridrow"><canvas class="bas" width="${8*(T*Z+4)}" height="${8*(T*Z+4)}" aria-label="8×8 DCT 기저함수"></canvas><div><canvas class="bas1" width="160" height="160" aria-label="선택한 기저함수"></canvas><div class="calc bt"></div></div></div>`;
+ const cv=el.querySelector(".bas"),c=cv.getContext("2d"),c1=el.querySelector(".bas1").getContext("2d");
+ const val=(u,v,y,x)=>Math.cos((2*y+1)*u*Math.PI/16)*Math.cos((2*x+1)*v*Math.PI/16);
+ const g=x=>{const k=Math.round(128+127*x);return `rgb(${k},${k},${k})`};
+ const draw=()=>{c.clearRect(0,0,cv.width,cv.height);
+  for(let u=0;u<8;u++)for(let v=0;v<8;v++){const X=v*(T*Z+4)+2,Y=u*(T*Z+4)+2;for(let y=0;y<8;y++)for(let x=0;x<8;x++){c.fillStyle=g(val(u,v,y,x));c.fillRect(X+x*Z,Y+y*Z,Z,Z)}
+   if(u===sel[0]&&v===sel[1]){c.strokeStyle="#e0115f";c.lineWidth=3;c.strokeRect(X-1.5,Y-1.5,T*Z+3,T*Z+3)}}
+  const [u,v]=sel;for(let y=0;y<8;y++)for(let x=0;x<8;x++){c1.fillStyle=g(val(u,v,y,x));c1.fillRect(x*20,y*20,20,20)}
+  el.querySelector(".bt").innerHTML=`(u, v) = (${u}, ${v}) 무늬${u===0&&v===0?" → <b>DC</b>: 무늬 없는 평평한 판":" → <b>AC</b>"}<br>${u===0&&v>0?"첫 줄: 가로(x)로만 바뀌어요":v===0&&u>0?"첫 열: 세로(y)로만 바뀌어요":u&&v?"가로 무늬 × 세로 무늬를 곱한 모양":""}<br><small>F(${u},${v}) = 이미지 안에 이 무늬가 얼마나 들어 있는지</small>`};
+ cv.addEventListener("click",e=>{const r=cv.getBoundingClientRect(),s=cv.width/r.width,x=(e.clientX-r.left)*s,y=(e.clientY-r.top)*s,k=T*Z+4;sel=[Math.min(7,Math.floor(y/k)),Math.min(7,Math.floor(x/k))];draw()});draw();
+},
 dctcos(el){
  let v=1;const draw=()=>{const vals=[...Array(8)].map((_,j)=>Math.cos((2*j+1)*v*Math.PI/16)),sum=vals.reduce((a,b)=>a+b,0);
   el.querySelector(".out").innerHTML=`<div class="bars8">${vals.map((x,j)=>`<div class="b8"><div class="b8t">${x.toFixed(2)}</div><div class="b8c"><span style="height:${Math.abs(x)*50}%;${x>=0?"bottom:50%":"top:50%"};background:${x>=0?"#2a6fdb":"var(--acc)"}"></span></div><div class="b8t">j=${j}</div></div>`).join("")}</div>
@@ -709,7 +733,7 @@ const PFIG={
  hw21:[["morph",{A:HWA,op:"dil"}]],
  hw22:[["ssd",{pt:"a",dir:[0,1]}]],
  "p-dct-mul":[["barsCmp",{title:"곱셈 횟수 비교",items:[["4×4 2D 직접",512,"var(--acc)"],["4×4 1D 두 번",128,"#1d9a5b"],["8×8 2D 직접",8192,"var(--acc)"],["8×8 1D 두 번",1024,"#1d9a5b"]],note:"막대 길이 = 곱셈 횟수. 1D 두 번이 4×4에서 4배, 8×8에서 8배 적어요 (N배 적음)."}]],
- "p-dct":[["dctcos",{}],["butterfly",{f:[0,1,2,3,3,2,1,0]}]],
+ "p-dct":[["dcac",{}],["dctcos",{}],["butterfly",{f:[0,1,2,3,3,2,1,0]}]],
  "p-median-rep":[["row1d",{x:[10,12,255,11,13],pad:"rep",op:"median"}]],
  "p-median-lpf":[["noise",{x:[10,10,10,255,10,10,10]}]],
  "p-box":[["row1d",{x:[30,60,90],pad:"rep",op:"box"}]],
@@ -727,7 +751,7 @@ const PFIG={
  "p-corner-ox":[["ssd",{pt:"a",dir:[0,1]}]]
 };
 const SFIG={
- ch04:[["butterfly",{f:[0,1,2,3,3,2,1,0]}],["barsCmp",{title:"8×8 DCT 곱셈 횟수",items:[["2D 직접",8192,"var(--acc)"],["1D 두 번",1024,"#1d9a5b"],["Fast 1D DCT 8줄×2",320,"#2a6fdb"]],note:"Fast 1D DCT는 8점에 곱셈 20번 → 가로 8줄 + 세로 8줄 = 320번"}]],
+ ch04:[["dcac",{}],["basis",{}],["butterfly",{f:[0,1,2,3,3,2,1,0]}],["barsCmp",{title:"8×8 DCT 곱셈 횟수",items:[["2D 직접",8192,"var(--acc)"],["1D 두 번",1024,"#1d9a5b"],["Fast 1D DCT 8줄×2",320,"#2a6fdb"]],note:"Fast 1D DCT는 8점에 곱셈 20번 → 가로 8줄 + 세로 8줄 = 320번"}]],
  "ch05-1":[["conv2d",{g:[[2,2,2,2],[5,5,6,6],[6,7,7,7],[8,7,9,9]],k:[[1,1,1],[1,2,1],[1,1,1]]}]],
  "ch05-2":[["row1d",{x:[110,132,144,151,119],pad:"zero",op:"box"}],["noise",{x:[10,10,10,255,10,10,10]}]],
  "ch06-1":[["row1d",{x:[10,10,10,10,20,20,20,12,12,12],pad:"rep",op:"lap"}]],
