@@ -887,8 +887,8 @@ function itemBox(w,it){const c=w.querySelector("canvas"),W=c.width,H=c.height;
  if(it.t==="x"){const x=c.getContext("2d");x.save();x.font=`700 ${it.s*W}px "Noto Sans KR",sans-serif`;const ls=String(it.text).split("\n"),tw=Math.max(...ls.map(l=>x.measureText(l).width));x.restore();return [it.x,it.y,it.x+tw/W,it.y+ls.length*it.s*W*1.25/H]}
  const xs=it.pts.map(p=>p[0]),ys=it.pts.map(p=>p[1]),pad=it.lw/2;return [Math.min(...xs)-pad,Math.min(...ys)-pad*W/H,Math.max(...xs)+pad,Math.max(...ys)+pad*W/H]}
 function hitItem(w,k,px,py){const L=ANN[k]||[],R=w.getBoundingClientRect(),ar=R.height/R.width;
- for(let i=L.length-1;i>=0;i--){const it=L[i];if(it.t==="x"){const b=itemBox(w,it);if(px>=b[0]-.01&&px<=b[2]+.01&&py>=b[1]-.01&&py<=b[3]+.01)return i}}
- let best=-1,bd=0.025;L.forEach((it,i)=>{if(it.t!=="p")return;const d=Math.min(...it.pts.map(([a,b])=>Math.hypot(a-px,(b-py)*ar)));if(d<bd){bd=d;best=i}});return best}
+ let tb=-1,td=0.05;for(let i=L.length-1;i>=0;i--){const it=L[i];if(it.t==="x"){const b=itemBox(w,it),dx=Math.max(b[0]-px,0,px-b[2]),dy=Math.max(b[1]-py,0,py-b[3])*ar,d=Math.hypot(dx,dy);if(d===0)return i;if(d<td){td=d;tb=i}}}if(tb>=0)return tb;
+ let best=-1,bd=0.035;L.forEach((it,i)=>{if(it.t!=="p")return;const d=Math.min(...it.pts.map(([a,b])=>Math.hypot(a-px,(b-py)*ar)));if(d<bd){bd=d;best=i}});return best}
 const ptToS=(w,pt)=>pt*1.333/((w.querySelector("img").naturalWidth)||1000);
 const sToPt=(w,s)=>Math.round(s*((w.querySelector("img").naturalWidth)||1000)/1.333);
 const aSave={};
