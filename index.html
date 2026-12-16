@@ -176,7 +176,9 @@ textarea{flex:1;min-height:52px;resize:vertical;padding:10px;border-radius:10px;
 .iw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:auto}
 .iw.draw canvas{touch-action:none;cursor:crosshair}.iw.txt canvas{cursor:text}.iw.er canvas{cursor:not-allowed}
 .iw.view canvas{pointer-events:none}
-.tin{position:absolute;z-index:3;min-width:120px;font-size:16px;padding:4px 6px;border:2px solid var(--acc);border-radius:6px;background:#fff;color:#111}
+.tinw{position:absolute;z-index:3;display:flex;gap:4px;align-items:center;background:#fff;border:2px solid var(--acc);border-radius:8px;padding:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tin{width:180px;font-size:16px;padding:6px;border:0;outline:0;background:#fff;color:#111}
+.tinw button{min-width:40px;min-height:40px;border:0;border-radius:6px;background:var(--acc);color:#fff;font-size:18px;cursor:pointer}.tinw .tno{background:#e5e7ee;color:#111}
 dialog{width:min(96vw,1100px);max-height:92vh;border:0;border-radius:14px;padding:0;background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:rgba(5,10,30,.7)}
 .dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -900,7 +902,7 @@ const aSave={};
 function annStore(k){clearTimeout(aSave[k]);$("annSt").textContent="저장 중…";aSave[k]=setTimeout(async()=>{const items=ANN[k]||[];
  if(store){try{await store.db.doc(store.base+"/ann-"+k).set({id:"ann-"+k,kind:"ann",items});$("annSt").textContent="저장됨";return}catch(_){}}
  try{localStorage.setItem("cvqa-ann",JSON.stringify(ANN));$("annSt").textContent="저장됨 (이 기기)"}catch(_){$("annSt").textContent="저장 못 함"}},400)}
-function setTool(t){aTool=t;$("atb").querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tool===t));
+function setTool(t){commitOpen();aTool=t;$("atb").querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tool===t));
  $("dlgB").querySelectorAll(".iw").forEach(w=>{w.classList.toggle("view",t==="hand");w.classList.toggle("draw",t==="pen"||t==="hl");w.classList.toggle("txt",t==="text");w.classList.toggle("er",t==="erase");w.classList.toggle("mv",t==="move")});if(t!=="move"&&t!=="text"){aSel=null;$("dlgB").querySelectorAll(".iw").forEach(annDraw)}}
 $("atb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.tool)setTool(b.dataset.tool);
@@ -924,19 +926,27 @@ $("dlgB").addEventListener("pointerdown",e=>{const w=e.target.closest(".iw");if(
  else if(aTool==="move"){e.preventDefault();const i=hitItem(w,k,px,py);if(i<0){aSel=null;annDraw(w);return}
   aSel={k,i};const it=ANN[k][i];if(it.t==="x"){aPt=sToPt(w,it.s);$("ptI").value=aPt}
   e.target.setPointerCapture(e.pointerId);drag={w,k,i,sx:px,sy:py,lx:px,ly:py};annDraw(w)}
- else if(aTool==="text"){e.preventDefault();const old=w.querySelector(".tin");if(old)old.blur();
+ else if(aTool==="text"){e.preventDefault();commitOpen();
   const hi=hitItem(w,k,px,py),ex=hi>=0&&ANN[k][hi].t==="x"?ANN[k][hi]:null;
-  const ax=ex?ex.x:px,ay=ex?ex.y:py,t=document.createElement("input");t.className="tin";t.placeholder="글자 입력 후 Enter";t.value=ex?ex.text:"";t.style.left=ax*100+"%";t.style.top=ay*100+"%";const col=ex?ex.c:aCol;t.style.color=col==="#ffffff"?"#111":col;w.append(t);t.focus();setTimeout(()=>{if(document.activeElement!==t)t.focus()},0);
+  const ax=ex?ex.x:px,ay=ex?ex.y:py,box=document.createElement("div");box.className="tinw";box.style.left=Math.min(ax*100,70)+"%";box.style.top=ay*100+"%";
+  box.innerHTML=`<input class="tin" placeholder="글자 입력"><button type="button" class="tok" aria-label="글자 넣기">✓</button><button type="button" class="tno" aria-label="취소">✕</button>`;
+  const t=box.querySelector("input");t.value=ex?ex.text:"";const col=ex?ex.c:aCol;t.style.color=col==="#ffffff"?"#111":col;w.append(box);
+  const born=Date.now();t.focus();setTimeout(()=>{if(document.activeElement!==t)t.focus()},50);
+  t.addEventListener("blur",()=>{if(Date.now()-born<700)setTimeout(()=>t.focus(),0)});
   if(ex){aSel={k,i:hi};aPt=sToPt(w,ex.s);$("ptI").value=aPt;annDraw(w)}
-  let done=false;const fin=ok=>{if(done)return;done=true;const v=t.value.trim();t.remove();if(!ok){return}
+  let done=false;const fin=ok=>{if(done)return;done=true;const v=t.value.trim();box.remove();if(!ok)return;
    const L=ANN[k]||(ANN[k]=[]);
    if(ex){const i=L.indexOf(ex);if(i<0)return;if(!v){aHist.push({k,op:"del",it:ex,i});L.splice(i,1);aSel=null}else if(v!==ex.text){aHist.push({k,op:"set",i,prev:{...ex}});L[i]={...ex,text:v};aSel={k,i}}annDraw(w);annStore(k);return}
    if(v){L.push({t:"x",c:aCol,s:+ptToS(w,aPt).toFixed(5),x:+ax.toFixed(4),y:+ay.toFixed(4),text:v});aHist.push({k,op:"add"});aSel={k,i:L.length-1};annDraw(w);annStore(k)}};
-  t.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.isComposing){ev.preventDefault();fin(true)}if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();fin(false)}});t.addEventListener("blur",()=>fin(true))}});
+  box._fin=fin;
+  box.addEventListener("pointerdown",ev=>ev.stopPropagation());
+  box.querySelector(".tok").addEventListener("click",()=>fin(true));box.querySelector(".tno").addEventListener("click",()=>fin(false));
+  t.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229){ev.preventDefault();fin(true)}if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();fin(false)}})}});
+function commitOpen(){$("dlgB").querySelectorAll(".tinw").forEach(b=>b._fin&&b._fin(true))}
 $("dlgB").addEventListener("pointermove",e=>{if(drag){const [px,py]=relPos(drag.w,e),dx=px-drag.lx,dy=py-drag.ly;drag.lx=px;drag.ly=py;const it=ANN[drag.k][drag.i];if(it.t==="x"){it.x=+(it.x+dx).toFixed(4);it.y=+(it.y+dy).toFixed(4)}else it.pts=it.pts.map(([a,b])=>[+(a+dx).toFixed(4),+(b+dy).toFixed(4)]);annDraw(drag.w);return}if(!cur2)return;const [px,py]=relPos(cur2.w,e),p=cur2.it.pts,l=p[p.length-1];if(Math.hypot(px-l[0],py-l[1])>0.002){p.push([+px.toFixed(4),+py.toFixed(4)]);annDraw(cur2.w)}});
 const endStroke=()=>{if(drag){const d=drag;drag=null;const dx=d.lx-d.sx,dy=d.ly-d.sy;if(Math.abs(dx)+Math.abs(dy)>0.0005){aHist.push({k:d.k,op:"move",i:d.i,dx,dy});annStore(d.k)}return}if(!cur2)return;const {w,it}=cur2,k=w.dataset.k;cur2=null;(ANN[k]||(ANN[k]=[])).push(it);aHist.push({k,op:"add"});annDraw(w);annStore(k)};
 $("dlgB").addEventListener("pointerup",endStroke);$("dlgB").addEventListener("pointercancel",endStroke);
-$("dlgX").addEventListener("click",()=>{try{$("dlg").close()}catch(_){$("dlg").removeAttribute("open")}});
+$("dlgX").addEventListener("click",()=>{commitOpen();try{$("dlg").close()}catch(_){$("dlg").removeAttribute("open")}});
 $("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("dlgX").click()});
 $("toLog").addEventListener("click",()=>{seg="log";saveUI();show();$("view").scrollIntoView({block:"start",behavior:"smooth"})});
 
