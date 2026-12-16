@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>컴퓨터 비전 기말 Q&amp;A</title>
+<meta name="claude:search" content="컴퓨터 비전 기말고사 공부용 페이지. 챕터 버튼으로 이미지 변환(DFT, DCT), Convolution, 패딩과 필터, Laplacian, LoG와 Sobel, Morphology, Moravec과 Harris Corner의 요약, 과제 풀이, 기출 풀이를 쉬운 말로 보고, 질문하면 Claude가 답해 주며 챕터별 질문 기록이 시간과 함께 남는다. 남색 띠와 마젠타 강조색의 학습 노트 형태.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0e1a3a);--ink:light-dark(#10162b,#e8ecf6);--mute:light-dark(#4d5672,#a7b0c8);--band:#0b1f4b;--acc:#e0115f;--line:light-dark(#dde2ee,#1f2d55);--soft:light-dark(#fde7ef,#3a0f24);--ok:light-dark(#e6f4ec,#0f2f22);--okb:light-dark(#1d7a4a,#4fd08f);--code:light-dark(#eef1f8,#08122d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans KR",sans-serif;line-height:1.2;margin:0}
+b{color:var(--acc)}
+button,input,textarea{font:inherit}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre{overflow-x:auto;background:var(--code);padding:10px 12px;border-radius:8px;font-size:15px;line-height:1.45;margin:8px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:24px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+header h1{font-size:clamp(30px,5vw,44px)}
+header p{margin:6px 0 16px;color:#c9d3ee;max-width:66ch}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px}
+#tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #3a4f86;background:transparent;color:#fff;cursor:pointer;font-weight:600}
+#tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+#seg{display:flex;gap:4px;overflow-x:auto}
+#seg button{flex:none;min-height:48px;padding:10px 18px;border:0;border-radius:12px 12px 0 0;background:#142c63;color:#c9d3ee;cursor:pointer;font-weight:600}
+#seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+#seg .n{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--acc);color:#fff;font-size:13px}
+</style>
+<header><div class="wrap">
+<h1>컴퓨터 비전 기말 Q&amp;A</h1>
+<p>챕터를 고르고, 아래에서 요약·과제 풀이·기출 풀이를 골라 보세요. 모르는 건 오른쪽에 물어보면 답해 주고, 질문은 챕터별로 시간과 함께 기록돼요.</p>
+<nav id="tabs" aria-label="챕터 선택"></nav>
+<nav id="seg" aria-label="보기 선택"></nav>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+#view h2{font-size:26px}
+#view .one{font-size:17px;margin:10px 0 4px}
+.exam{background:var(--soft);border-left:4px solid var(--acc);border-radius:8px;padding:12px 14px;margin:16px 0}
+.exam h3{font-size:16px;color:var(--acc);margin-bottom:6px}
+.sec{margin-top:18px}.sec h3{font-size:19px;margin-bottom:6px}
+ul,ol{margin:0;padding-left:22px}li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.chips button{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-align:start}
+.chips button:hover{border-color:var(--acc)}
+.grp{font-size:15px;color:var(--mute);margin:26px 0 8px;font-weight:600}
+.grp:first-of-type{margin-top:4px}
+.prob{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0;background:var(--bg)}
+.prob .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--band);color:#fff}
+.tag.src{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.prob h3{font-size:19px;flex-basis:100%}
+.qbox{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.lab{font-size:14px;font-weight:700;color:var(--mute);margin:12px 0 4px}
+.steps li{margin:8px 0}
+.ans{background:var(--ok);border-left:4px solid var(--okb);border-radius:8px;padding:10px 12px;margin-top:12px}
+.ans .lab{color:var(--okb);margin:0 0 2px}
+.ans.hide .val{filter:blur(7px);user-select:none;cursor:pointer}
+.tip{font-size:15px;color:var(--mute);margin-top:10px}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pbtns button,.tool button{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}
+.empty{color:var(--mute);padding:12px 0}
+.log details{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg)}
+.log summary{cursor:pointer;padding:12px 14px;list-style:none;display:grid;gap:2px}
+.log summary::-webkit-details-marker{display:none}
+.log .when{font-size:14px;color:var(--mute)}
+.log .qq{font-weight:600}
+.log .aa{padding:0 14px 12px;white-space:pre-wrap}
+.log .del{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 14px}
+</style>
+<main>
+<article class="card" id="view" aria-live="polite"></article>
+
+<style>
+#qa{position:sticky;top:12px}
+@media(max-width:900px){#qa{position:static}}
+#qa h2{font-size:22px}
+#qa .hint{color:var(--mute);font-size:14px;margin:4px 0 12px}
+#chat{display:flex;flex-direction:column;gap:10px;max-height:min(58vh,560px);overflow-y:auto;margin-bottom:12px}
+.msg{padding:10px 12px;border-radius:12px;white-space:pre-wrap;font-size:15px}
+.me{align-self:flex-end;background:var(--band);color:#fff;max-width:88%}
+.bot{background:light-dark(#eef1f8,#13224a)}
+.bot .who{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+form{display:flex;gap:8px}
+textarea{flex:1;min-height:52px;resize:vertical;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.send{min-height:52px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.send:disabled{opacity:.5}
+.mini{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px;color:var(--mute)}
+.mini button{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+</style>
+<aside class="card" id="qa">
+<h2>질문하기</h2>
+<p class="hint" id="mode">질문을 쓰면 노트와 풀이를 바탕으로 쉽게 답해 줘요.</p>
+<div id="chat"></div>
+<form id="f">
+<textarea id="q" rows="2" placeholder="예: 과제 12에서 (5)는 왜 (2)−(3)이야?"></textarea>
+<button class="send" id="go" type="submit">보내기</button>
+</form>
+<div class="mini"><span id="scope">범위: 전체</span><button type="button" id="toLog">이 챕터 질문 기록 보기</button><button type="button" id="clr">대화창 비우기</button></div>
+</aside>
+</main>
+
+<script>
+{
+const CH=[
+{id:"ch04",tab:"ch04 DFT·DCT",title:"이미지 변환 (Fourier, DCT)",one:"이미지를 ‘여러 주파수(물결)의 가중치 합’으로 바꾸는 게 변환이에요. DCT는 허수 없이 cos만 쓰고, 8×8 블록으로 나눠 계산하며, 1D DCT를 두 번 하면 계산이 훨씬 줄어요.",
+exam:["<b>기저함수(직교, norm 1)부터 시험 범위</b>","<b>DCT 시그마 관련 기본 계산을 낼 수도 있음</b>","<b>용어: DC(F(0,0)) / AC(나머지)</b>","<b>1D DCT로 2D DCT: 연산량이 왜 줄어드는지 ‘어떻게 했는지’ 시험 나옴</b>","<b>Fast 1D DCT F(2), F(6): 과제 문제 낼 것</b>"],
+secs:[
+["변환이란",["공간 영역(픽셀) ↔ 주파수 영역. 변환·역변환해도 정보 손실 없음.","Fourier: 주기 함수 = sin, cos의 가중치 합. 주기를 무한대로 보면 어떤 함수든 가능.","예: f(x) = 0.2cos8θ + 0.4cos4θ + 0.3cos2θ + 1cosθ → 변환 결과 = 계수 0.2, 0.4, 0.3, 1"]],
+["기저함수 (시험)",["① 서로 직교: 다른 기저함수를 섞어도 만들 수 없음, 내적 = 0","② 크기(norm) = 1","비유: V=(1,0), U=(0,1)로 (3,2) = 3V + 2U","픽셀 값(intensity)이 신호. 천천히 변하면 저주파, 빨리 변하면 고주파","디지털 이미지는 샘플링·양자화된 이산 신호 → DFT, DCT"]],
+["DFT",["F(u) = (1/M) Σ f(x)·e^(−j2πxu/M), e^(jx) = cos x + j sin x","u = 0 ~ M−1 → 계수는 픽셀 수만큼","결과 그림: 밝을수록 큰 값, 가운데가 저주파","허수 때문에 위상(phase) 이해가 어려워서 DCT를 주로 씀"]],
+["DCT",["F(u,v) = C(u)C(v) ΣΣ f(i,j)·cos((2i+1)uπ/2N)·cos((2j+1)vπ/2M)","C(u) = √(1/N) (u=0), √(2/N) (그 외)","결과 그림: 왼쪽 위 = 최저 주파수, 오른쪽 아래 = 최고 주파수","F(0,0) ≈ 픽셀 평균 = <b>DC</b>, 나머지 = <b>AC</b>"]],
+["블록 기반 DCT",["계산량·메모리↓, 병렬 처리. 압축에 많이 씀 (JPEG 8×8, H.264 4×4·8×8, HEVC ~32×32)","에너지 집중: 에너지가 대부분 저주파에 모임 → 고주파 작은 값은 양자화로 버려도 됨"]],
+["1D DCT로 2D DCT (시험)",["분리성: 가로 1D DCT → 세로 1D DCT = 2D DCT와 같은 결과","2D 직접: 계수 64개 × 픽셀 64개 × cos 2번 = 64×64×2 = <b>8,192</b>","1D 두 번: (8줄×8계수×8) + (8×8×8) = 512 + 512 = <b>1,024</b> → 8배 적음"]],
+["Fast 1D DCT (과제 문제)",["cos(x+π) = −cos(x)로 같은 cos끼리 묶음. cos(15π/8) = −cos(9π/8) = −cos(7π/8) = cos(π/8)","2F(2) = {f0 − f4 + f7 − f3}·cos(π/8) + {f1 − f2 − f5 + f6}·cos(3π/8)","2F(6) = {f0 − f4 + f7 − f3}·cos(3π/8) − {f1 − f2 − f5 + f6}·cos(π/8)","C2 = cos(2π/16) = cos(π/8), C6 = cos(6π/16) = cos(3π/8)","8점 Fast 1D DCT = 곱셈 20 + 덧셈 26 (일반 1D DCT는 곱셈 64)"]]
+],qs:["DC랑 AC가 뭐야?","2D DCT 곱셈 수 8192랑 1024 어떻게 나와?","Fast DCT로 F(2) 구하는 예제 하나 풀어줘"]},
+
+{id:"ch05-1",tab:"ch05-1 Convolution",title:"이미지 필터와 Convolution",one:"이미지 필터 = 작은 숫자판(커널)을 이미지 위에서 한 칸씩 옮기며 같은 위치끼리 곱하고 모두 더하는 계산이에요.",
+exam:["시험 표시는 적지만, 뒤 챕터 계산(패딩, Sobel, Harris)이 전부 이 계산 위에 있어요."],
+secs:[
+["필터가 하는 일",["입력 x(n)을 시스템에 넣으면 출력 y(n)이 나와요. 시스템이 하는 계산이 Convolution.","h(n) = 응답 함수 = 이미지에서는 <b>커널</b>(kernel window).","y[n] = Σ x[k]·h[n−k] = x[n] * h[n]"]],
+["1D 예시",["y[0] = x[−1]h[1] + x[0]h[0] + x[1]h[−1] = 1×3 + 0×4 + 2×2 = 7","가장자리에서 x[−1]이 없으면 계산 불가 → “-” (Not Available). 패딩으로 해결."]],
+["Convolution vs Correlation",["Convolution: 커널을 뒤집어서 곱함 h[n−k].","Correlation: 그대로 대고 곱함 h[n+k] (단순 매칭).","커널이 좌우 대칭(h[k]=h[−k])이면 둘 결과가 같아요. 대부분 필터가 대칭이라 이후엔 구분 안 함."]],
+["2D Convolution",["3×3 커널을 올리고 같은 위치끼리 곱한 9개를 모두 더함.","예: 1×10+1×10+1×11+1×10+5×11+1×12+1×12+1×13+1×13 = 146","연습: [1 1 1;1 2 1;1 1 1] 커널 → 첫 유효 칸 47"]],
+["주파수 영역",["공간 영역 Convolution = 주파수 영역 <b>곱셈</b> Y(f)=X(f)·H(f).","H(f)를 먼저 설계 → 역변환으로 커널 h[n]을 얻어요.","DC(평균)만 통과 → 평균(Box) 필터."]]
+],qs:["Convolution이랑 Correlation 차이가 뭐야?","2D convolution 계산하는 순서 알려줘"]},
+
+{id:"ch05-2",tab:"ch05-2 패딩·LPF·Median",title:"패딩, 저주파 필터(LPF), Median 필터",one:"패딩으로 출력 크기를 맞추고, LPF로 부드럽게 만들고, Median으로 튀는 점(소금·후추 노이즈)을 없애요.",
+exam:["<b>패딩 크기 = 커널 크기 ÷ 2 (내림)</b>, 입력 5×5 + 3×3 → 패딩 1 → 출력 5×5","<b>Box 필터 계산 (Zero / Replicate 패딩) 기말 예제</b>","<b>LPF로 Sharpening: 올라가는 곳·내려가는 곳 주의, 원본과 결과 비교해서 contrast 결과를 말하기</b>","<b>Median은 1D로 낸다고 하심. 왜 쓰는지(노이즈 제거)도 알기</b>"],
+secs:[
+["패딩 종류",["Zero: 0으로 채움","Replicate: 가장 가까운 끝값 복사 → 10 10 | 10 11 12 12 11 10 | 10 10","Mirror: 경계 기준 같은 거리 값 → 11 10 | 10 11 12 12 11 10 | 10 11"]],
+["LPF (스무딩 필터)",["낮은 주파수만 통과 → 날카로운 변화가 부드러워짐.","이상적인 LPF는 ringing 때문에 유한 커널로 만들기 어려움.","Box: 모두 1 ÷ 개수 (3×3이면 1/9). DC만 통과.","Gaussian: [1 2 1;2 4 2;1 2 1] ÷ 16. 가운데 가중치↑ → Box보다 블러 <b>적음</b>. 랜덤 노이즈에 좋음."]],
+["예제: 110 132 144 151 119, 1×3 Box",["Zero 패딩: 81, 129, 142, 138, 90","Replicate 패딩: 117, 129, 142, 138, 130","첫 칸 = (0+110+132)/3 = 80.7 → 81 (8비트 정수라 반올림)"]],
+["LPF로 Sharpening",["원본 − 블러 = 고주파 성분(마스크)","결과 = 원본 + k×마스크. k=1 unsharp masking, k>1 highboost","예: 100 100 120 100 100 → 블러 100 107 107 107 100 → 마스크 0 −7 13 −7 0 → 결과 100 93 133 93 100"]],
+["Median 필터",["값을 정렬해서 가운데 값 출력. 비선형.","평균은 255 하나에 확 끌려가지만 중간값은 안 흔들림.","소금·후추 노이즈에 매우 효과적. Gaussian은 잘 못 지움. 너무 크면 블러.","예: [4 4 3 5 / 2 255 3 4 / 5 2 4 4], 3×3, 패딩 없음 → 4, 4"]]
+],qs:["Zero 패딩이랑 Replicate 패딩 계산 다시 보여줘","Median 필터 1D 예제 하나 내줘","Sharpening에서 왜 값이 더 내려가?"]},
+
+{id:"ch06-1",tab:"ch06-1 Laplacian",title:"Laplacian 필터로 엣지 찾기 (HPF)",one:"엣지는 밝기가 확 바뀌는 곳. 2차 미분(Laplacian) 결과에서 부호가 +↔−로 바뀌는 곳(zero crossing)이 엣지예요.",
+exam:["<b>Laplacian은 HPF, 평균·Gaussian은 LPF. 왜 그런지 구분하기</b>","zero crossing 위치 찾기, 차이가 큰 쪽이 엣지일 확률↑"],
+secs:[
+["엣지 종류",["ramp(경사) → 두꺼운 엣지","step(계단) → 가는 엣지, 보통 찾는 것"]],
+["미분을 숫자로",["1차: f(x+1) − f(x)","2차: f(x+1) + f(x−1) − 2f(x) → <b>[1 −2 1] = Laplacian</b>","2D: [0 1 0;1 −4 1;0 1 0], 대각선 포함 [1 1 1;1 −8 1;1 1 1], 부호 뒤집은 버전도 있음"]],
+["예제: 10 10 10 10 20 20 20 12 12 12, replicate",["출력: 0 0 0 10 −10 0 −8 8 0 0","zero crossing: 10→−10, −8→8. 차이 20인 앞쪽이 엣지일 확률 더 큼."]],
+["Laplacian Sharpening",["g = f + c×Laplacian, 이 커널은 c = −1 (원본 − Laplacian)","패딩 없이 Laplacian 0 0 10 −10 0 −8 8 0 → 결과 10 10 0 30 20 28 4 12"]]
+],qs:["zero crossing이 뭐야?","왜 Laplacian은 high pass filter야?"]},
+
+{id:"ch06-2",tab:"ch06-2 LoG·Sobel",title:"LoG로 엣지 찾기, Sobel로 엣지 방향 찾기",one:"LoG는 ‘노이즈 줄이기+엣지 찾기’를 한 번에, Sobel은 기울기(gradient)를 구해 엣지 방향을 알려줘요.",
+exam:["<b>마지막 수업: 식 → 커널 만들기 → 이미지에 적용 → dx, dy → gradient 방향 → edge 방향. 무조건 나옴</b>","<b>LoG 결과로 엣지 판단(부호 다른 쌍 2개 이상 + 차이 > T)</b>","<b>주어진 커널이 가우시안(LoG)인지 알아보기</b>","외우지 말고 하는 방법을 알기. 숫자·모양 바꿔서 냄"],
+secs:[
+["LoG",["노이즈 → 쓸데없는 엣지가 많아짐 → Gaussian 먼저, 그다음 Laplacian.","필터 두 번은 비효율 → 미리 합친 한 커널 = LoG.","가운데와 주변 부호가 반대, 모양은 가우시안에서 옴."]],
+["LoG 엣지 판단 순서",["① 8이웃을 마주 보는 4쌍으로 (위↔아래, 왼↔오, 대각선 2쌍)","② 부호 다른 쌍이 최소 2개","③ 그 쌍들 차이가 모두 T보다 큼 → 엣지(1)","예: 5.6038 → 차이 5.2379, 7.6712, T=1 → 엣지","T를 키우면 약한 엣지 사라짐"]],
+["Sobel 커널",["1D gradient = (f(x+1) − f(x−1))/2 → [−1 0 1]","X: [−1 0 1;−2 0 2;−1 0 1] — 가운데 줄이 더 가까워서 가중치 2","Y: X를 90° 돌린 [−1 −2 −1;0 0 0;1 2 1]","X 결과 = dx, Y 결과 = dy"]],
+["엣지 방향",["<b>엣지 방향 ⟂ gradient 방향</b>","gradient 벡터 = (dx, dy)","방법1 벡터: (−dy, dx) 또는 (dy, −dx)","방법2 기울기: gradient 기울기 dy/dx → 엣지 기울기 −dx/dy","예: (3,5) → 엣지 (−5,3), 기울기 −3/5"]]
+],qs:["Sobel 커널이 왜 1 2 1이야?","dx=2, dy=−4일 때 엣지 방향 구하는 법 알려줘","LoG로 엣지인지 판단하는 순서 정리해줘"]},
+
+{id:"ch07",tab:"ch07 Morphology",title:"형태학적 이미지 처리 (Morphology)",one:"물체(1)와 배경(0)을 집합으로 보고, Erosion은 물체를 깎고 Dilation은 물체를 불려요. 순서대로 쓰면 Opening, Closing.",
+exam:["<b>구조 요소 모양을 바꾸거나, 집합 식만 주고 결과를 그리게 할 수 있음. 과제 형태 그대로는 안 냄</b>","<b>Opening(Erosion→Dilation), Closing(Dilation→Erosion) 결과 순서대로 예상</b>","<b>교과서 오류: Dilation으로 메운 구멍은 Erosion 후 다시 안 생김</b>","Structuring element는 커널처럼 움직이지만 커널이 아님"],
+secs:[
+["기본 개념",["foreground(의미 있는 물체)=1, background=0","합집합 ∪, 교집합 ∩, 여집합 Aᶜ, 차집합 A−B","Reflection B̂: 원점 기준 (x,y)→(−x,−y)","Translation (B)z: 벡터 z만큼 이동"]],
+["Erosion ⊖ (깎기)",["A⊖B = { z | (B)z ⊆ A } → 구조 요소의 1이 <b>모두</b> A 안이면 1","목적: 노이즈·작은 물체 제거, 붙은 물체 분리"]],
+["Dilation ⊕ (불리기)",["A⊕B = { z | (B̂)z ∩ A ≠ ∅ } → <b>하나라도</b> 겹치면 1","보통 대칭이라 B̂ = B, reflection 신경 안 써도 됨","목적: 구멍 메우기, 물체 사이 연결 강조"]],
+["과제 예제 (B = [1 1 1] 가로)",["CODE:A            Erosion        Dilation\n0 1 0 0 0 0  0 0 0 0 0 0   1 1 1 0 0 0\n0 1 1 0 0 0  0 0 0 0 0 0   1 1 1 1 0 0\n0 1 1 1 0 0  0 0 1 0 0 0   1 1 1 1 1 0\n0 1 1 1 1 0  0 0 1 1 0 0   1 1 1 1 1 1\n1 1 1 0 0 0  0 1 0 0 0 0   1 1 1 1 0 0\n0 0 0 1 1 1  0 0 0 0 1 0   0 0 1 1 1 1"]],
+["Opening / Closing",["Opening = Erosion→Dilation: 노이즈 제거 + 크기 복원, 연결이 끊겨 거리 생김","Closing = Dilation→Erosion: 구멍 메움 + 크기 복원, 연결 증가","지문 예: Erosion으로 노이즈 제거 → 선도 얇아짐 → Dilation으로 복원"]]
+],qs:["Erosion이랑 Dilation 차이가 뭐야?","십자 모양 구조 요소로 Erosion 하면 어떻게 돼?","교과서가 왜 틀렸다는 거야?"]},
+
+{id:"ch08",tab:"ch08 Moravec·Harris",title:"특징점: Moravec 알고리즘과 Harris Corner",one:"두 사진을 이어 붙이려면 양쪽에서 똑같이 찾을 수 있는 유일한 점이 필요해요. 어느 방향으로 움직여도 값이 크게 바뀌는 점이 좋은 특징점이에요.",
+exam:["<b>SSD(S map) 계산 문제는 무조건 나옴. 점·모양만 바꿔서 냄</b>","<b>Moravec이 왜 a(코너)를 고르는지, 약점 → Harris가 나온 이유</b>","<b>Harris 행렬 A 계산 (시험 범위)</b>","S map 표에 답이 있으니 아무 점이나 골라 연습하기"],
+secs:[
+["좋은 특징점",["a(코너)는 유일, b(벽 가운데)·c(하늘)는 후보가 너무 많음","다른 사진에서도 다시 찾을 수 있음 = repeatability","코너처럼 안 생겨도 repeatability 있으면 특징점","scaling·rotation에도 안 변함 = invariant"]],
+["SSD 계산",["S(v,u) = Σ w(y,x)·(f(y+v, x+u) − f(y,x))²","u = 가로, v = 세로 이동. S(0,0) = 0","순서: ① 3×3 영역 ② 한 칸 민 3×3 ③ 같은 위치끼리 빼기 ④ 제곱 ⑤ 모두 더하기","슬라이드 점 b: S(0,1)=4, 과제 점 a: S(0,1)=2"]],
+["Moravec",["4방향 S 중 <b>최솟값</b> = C, C > 임계값(예 1.5)이면 특징점","a: 2,2,3,4 → C=2 ✔, b: C=0, c: C=0","약점: 노이즈에 약함, 4방향만 봐서 대각선 놓침 → Harris"]],
+["Harris",["Gaussian 가중치(노이즈에 강함) + Taylor 전개(1차 근사)","A = Σ w·[dy² dydx; dydx dx²], 모든 방향을 한 번에","dx = [−1 0 1], dy = [−1 0 1]ᵀ 결과","예: dydx = 0.0751×(−1)+0.1238×(−1) = −0.199 → A = [0.522 −0.199; −0.199 0.527]"]],
+["Harris 판단",["C = λ1λ2 − k(λ1+λ2)² = det(A) − k·trace(A)², k = 0.04","det = 왼위×오른아래 − 오른위×왼아래, trace = 대각선 합","위 A: C ≈ 0.2355 − 0.04×1.1004 ≈ 0.191 > 0.02 → 특징점","C > 0.02인 점이 다 코너처럼 보이진 않음"]]
+],qs:["SSD 계산 순서 예제로 보여줘","Moravec에서 왜 최솟값을 써?","Harris C 값 계산하는 법 알려줘"]}
+];
+
+
+const HW=[
+{id:"hw11",ch:"ch04",no:"과제 11",src:"교수님 풀이",title:"모든 값이 1인 8×8 블록의 DCT 계수",
+q:"8×8 블록의 모든 값이 1이에요 (f(0,0)=f(0,1)=…=f(7,7)=1). DCT 계수 F(0,0), F(0,1)을 구하세요. (힌트: 값이 전부 1이면 AC 신호가 없어요.)",
+steps:[
+"<b>DCT가 뭐였지?</b> 64칸 숫자 하나하나에 ‘무늬(cos)’를 곱해서 전부 더하는 계산이에요. F(u,v) = C(u)·C(v)·ΣΣ f(i,j)·cos(…)·cos(…)",
+"<b>F(0,0)부터.</b> u=0, v=0이면 cos 안이 0이 돼서 cos(0) = 1이에요. 무늬가 없는 ‘평평한 판’을 곱하는 거라, 그냥 숫자를 다 더하는 것과 같아요.",
+"<b>앞에 붙는 수 C(0).</b> u=0일 때 C(0) = 1/√8. 그래서 C(0)·C(0) = 1/√8 × 1/√8 = <b>1/8</b>",
+"<b>다 더하기.</b> 1이 64칸 있으니까 합 = 64. 그러면 F(0,0) = (1/8) × 64 = <b>8</b>",
+"<b>F(0,1).</b> 모든 칸이 똑같이 1이면 ‘출렁임’(AC)이 전혀 없어요. 물결 무늬 cos를 곱해서 더하면 +쪽과 −쪽이 똑같이 짝지어 지워져서 <b>0</b>이 돼요."],
+ans:"F(0,0) = 8, F(0,1) = 0",
+tip:"값이 전부 같으면 DC만 있고 AC는 모두 0이에요. F(0,0) = (모든 값의 합) ÷ 8 (8×8일 때)."},
+
+{id:"hw12",ch:"ch04",no:"과제 12",src:"교수님 풀이 + 예제",title:"Fast 1D DCT로 F(6) 구하기",
+q:"1×8 이미지: f(0)=0, f(1)=1, f(2)=2, f(3)=3, f(4)=3, f(5)=2, f(6)=1, f(7)=0. Fast 1D DCT 그림을 이용해 F(6)을 구하세요. (예제로 F(2)도 함께)",
+steps:[
+"<b>1단계: 양 끝부터 짝꿍 더하기.</b> 줄 양 끝 사람끼리 손잡듯이 더해요. (1) = f(0)+f(7) = 0+0 = <b>0</b>, (2) = f(1)+f(6) = 1+1 = <b>2</b>, (3) = f(2)+f(5) = 2+2 = <b>4</b>, (4) = f(3)+f(4) = 3+3 = <b>6</b>",
+"<b>2단계: 빼기.</b> (5) = (2) − (3) = 2 − 4 = <b>−2</b>, (6) = (1) − (4) = 0 − 6 = <b>−6</b>",
+"<b>3단계: cos 곱해서 더하기 (F(6)용).</b> (7) = (5) × (−cos(2π/16)) + (6) × cos(6π/16) = (−2)(−cos(π/8)) + (−6)·cos(3π/8) = 2·cos(π/8) − 6·cos(3π/8)",
+"<b>4단계: 반으로 나누기.</b> 그림 끝이 2F(6)이라서 F(6) = (7) ÷ 2 = <b>cos(π/8) − 3·cos(3π/8)</b> ≈ 0.924 − 1.148 = −0.224",
+"<b>예제 F(2)도 같은 (5), (6)을 써요.</b> (7) = (5)·cos(6π/16) + (6)·cos(2π/16) = −2·cos(3π/8) − 6·cos(π/8) → F(2) = (7)/2 = <b>−cos(3π/8) − 3·cos(π/8)</b> ≈ −3.154"],
+ans:"F(6) = cos(π/8) − 3·cos(3π/8) ≈ −0.224 (예제 F(2) = −cos(3π/8) − 3·cos(π/8) ≈ −3.154)",
+tip:"F(2): (5)×C6 + (6)×C2, F(6): −(5)×C2 + (6)×C6. C2 = cos(2π/16) = cos(π/8) ≈ 0.924, C6 = cos(6π/16) = cos(3π/8) ≈ 0.383. 숫자만 바뀌어 나오니 1→2→3→4단계 순서를 외워 두세요."},
+
+{id:"hw13",ch:"ch04",no:"과제 13",src:"교수님 풀이",title:"시그마 규칙으로 곱셈 줄이기",
+q:"시그마 규칙(① 상수는 시그마 밖으로 뺄 수 있다 ② 합·차는 나눠서 더할 수 있다 ③ 상수 c를 n번 더하면 n×c)을 이용해요. f(i,j)가 모두 1일 때 (1) Σⱼ Σᵢ (j+1)·f(i,j) 와 (2) Σⱼ (j+1)·Σᵢ f(i,j) 를 계산하고 곱셈 횟수를 비교하세요. (i, j = 0~2)",
+steps:[
+"<b>(1) 한 칸씩 다 곱하기.</b> 9칸 각각에 (j+1)을 곱해요. j=0 줄: 1×1 + 1×1 + 1×1, j=1 줄: 2×1 + 2×1 + 2×1, j=2 줄: 3×1 + 3×1 + 3×1",
+"더하면 3 + 6 + 9 = <b>18</b>. 곱셈은 칸 수만큼 <b>9번</b>",
+"<b>(2) 같은 수는 밖으로 빼기.</b> (j+1)은 i가 바뀌어도 그대로라서 i 시그마 밖으로 꺼낼 수 있어요 (규칙 ①). 사탕 3개 봉지마다 가격을 곱하지 말고, 먼저 개수를 세고 한 번만 곱하는 것과 같아요.",
+"먼저 덧셈만: f(0,j)+f(1,j)+f(2,j) = 1+1+1 = 3. 그다음 1×3 + 2×3 + 3×3 = <b>18</b>. 곱셈은 <b>3번</b>"],
+ans:"(1), (2) 모두 18. 곱셈은 (1) 9번, (2) 3번",
+tip:"결과는 똑같은데 곱셈이 줄어요. 이게 ‘1D DCT를 가로·세로로 두 번 하면 2D DCT보다 계산이 적다’(분리성)의 원리예요."},
+
+{id:"hw14",ch:"ch05-2",no:"과제 14",src:"교수님 풀이",title:"Box 필터 (Zero / Replicate 패딩)",
+q:"입력 110 132 144 151 119, 1×3 Box 필터 [1/3 1/3 1/3]. (1) Zero 패딩 (2) Replicate 패딩으로 필터 결과를 구하세요.",
+steps:[
+"<b>Box 필터 = 세 친구 평균 내기.</b> 나와 왼쪽·오른쪽 친구, 세 수를 더해서 3으로 나눠요.",
+"<b>양 끝은 친구가 한 명 없어요 → 패딩으로 채우기.</b> 커널이 3칸이라 패딩은 3÷2 = 1칸(내림)",
+"<b>(1) Zero 패딩: 빈자리에 0.</b> 0 | 110 132 144 151 119 | 0. (0+110+132)/3 = 80.6, (110+132+144)/3 = 128.6, (132+144+151)/3 = 142.3, (144+151+119)/3 = 138, (151+119+0)/3 = 90",
+"<b>(2) Replicate 패딩: 빈자리에 끝값 복사.</b> 110 | 110 132 144 151 119 | 119. 첫 칸 (110+110+132)/3 = 117.3, 마지막 칸 (151+119+119)/3 = 129.6, 가운데 세 칸은 (1)과 같아요.",
+"<b>반올림.</b> 이미지 픽셀은 정수(0~255)라서 반올림해요."],
+ans:"Zero: 81 129 142 138 90 / Replicate: 117 129 142 138 130",
+tip:"패딩이 달라도 가운데 칸 값은 똑같아요. 양 끝만 다시 계산하면 돼요."},
+
+{id:"hw15",ch:"ch05-2",no:"과제 15",src:"교수님 풀이",title:"LPF로 Sharpening (Replicate, k=1)",
+q:"입력 100 100 120 100 100, 1×3 Box 필터. Replicate 패딩과 k=1로 선명해진(sharpened) 이미지를 구하세요.",
+steps:[
+"<b>1단계 패딩.</b> 끝값 복사: 100 | 100 100 120 100 100 | 100",
+"<b>2단계 흐리게(Box 필터).</b> (100+100+100)/3 = 100, (100+100+120)/3 = 106.6 → 107, (100+120+100)/3 → 107, (120+100+100)/3 → 107, 100 → 흐린 그림 f̄ = <b>100 107 107 107 100</b>",
+"<b>3단계 마스크 = 원본 − 흐린 그림.</b> ‘흐리게 할 때 사라진 날카로운 부분’만 남겨요. 100−100, 100−107, 120−107, 100−107, 100−100 = <b>0 −7 13 −7 0</b>",
+"<b>4단계 원본 + k × 마스크.</b> k=1이니 그대로 더해요: 100+0, 100−7, 120+13, 100−7, 100+0 = <b>100 93 133 93 100</b>"],
+ans:"100 93 133 93 100",
+tip:"튀어나온 곳(120)은 더 올라가고(133), 그 옆은 더 내려가요(93). 원본과 비교해서 ‘차이(contrast)가 커져서 선명해졌다’고 쓰면 돼요. k=1은 unsharp masking, k>1은 highboost."},
+
+{id:"hw16",ch:"ch05-2",no:"과제 16",src:"교수님 풀이",title:"3×3 Median 필터 (패딩 없음)",
+q:"입력 [4 4 3 5 / 2 255 3 4 / 5 2 4 4] (3×4). 패딩 없이 3×3 Median 필터 결과를 구하세요.",
+steps:[
+"<b>출력 크기.</b> 패딩이 없으면 3×3 상자가 들어갈 수 있는 자리만 계산해요. 세로 1자리 × 가로 2자리 → 출력 <b>1×2</b>",
+"<b>첫 번째 상자(왼쪽 3열).</b> 4 4 3 / 2 255 3 / 5 2 4 → 키 순서로 줄 세우기: 2 2 3 3 <b>4</b> 4 4 5 255 → 9개 중 5번째(가운데) = <b>4</b>",
+"<b>두 번째 상자(오른쪽 3열).</b> 4 3 5 / 255 3 4 / 2 4 4 → 2 3 3 4 <b>4</b> 4 4 5 255 → <b>4</b>",
+"<b>왜 좋을까?</b> 255 하나가 엄청 튀어도 줄 세우면 맨 끝으로 가버려서 결과에 영향을 못 줘요. 평균이었으면 30 가까이로 끌려 올라갔을 거예요."],
+ans:"4 4",
+tip:"Median = 줄 세워서 가운데 값. 소금·후추 노이즈(255 같은 튀는 점) 제거에 최고. 시험은 1D로 낸다고 하셨어요."},
+
+{id:"hw17",ch:"ch06-1",no:"과제 17",src:"교수님 풀이",title:"Laplacian 필터와 zero crossing",
+q:"입력 10 10 10 10 20 20 20 12 12 12, 1×3 Laplacian 필터 [1 −2 1]. (1) Replicate 패딩으로 필터 결과를 구하고 (2) zero crossing이 어디서 생기는지 표시하세요.",
+steps:[
+"<b>패딩.</b> 10 | 10 10 10 10 20 20 20 12 12 12 | 12",
+"<b>계산 규칙: 왼쪽 + 오른쪽 − 2 × 나.</b> 양옆이 나랑 같으면 0이 나와요.",
+"하나씩: 10+10−20 = 0, 0, 0, 10+20−20 = <b>10</b>, 10+20−40 = <b>−10</b>, 20+20−40 = 0, 20+12−40 = <b>−8</b>, 20+12−24 = <b>8</b>, 0, 0",
+"<b>zero crossing = 부호가 +에서 −로(또는 반대로) 바뀌는 곳.</b> 10 → −10 (3번과 4번 칸 사이), −8 → 8 (6번과 7번 칸 사이)"],
+ans:"0 0 0 10 −10 0 −8 8 0 0 / zero crossing: 인덱스 3–4 사이, 6–7 사이",
+tip:"부호가 바뀌는 곳이 엣지예요. 차이가 더 큰 쪽(10↔−10)이 엣지일 확률이 더 커요. 인덱스는 0부터 세요."},
+
+{id:"hw18",ch:"ch06-1",no:"과제 18",src:"교수님 풀이",title:"Laplacian으로 Sharpening (패딩 없음)",
+q:"입력 10 10 10 10 20 20 20 12 12 12, [1 −2 1]. (1) 패딩 없이 필터 결과를 구하고 (2) g = f + c·∇²f (c = −1)로 선명한 이미지를 만드세요.",
+steps:[
+"<b>패딩 없음 → 양 끝 한 칸씩은 계산 못 해요.</b> 10칸 → 결과 8칸",
+"<b>필터 결과(∇²f).</b> 0 0 10 −10 0 −8 8 0",
+"<b>원본도 같은 8칸만.</b> 양 끝을 빼면 f = 10 10 10 20 20 20 12 12",
+"<b>c = −1이니까 원본 − 필터 결과.</b> 10−0, 10−0, 10−10, 20−(−10), 20−0, 20−(−8), 12−8, 12−0 = <b>10 10 0 30 20 28 4 12</b>"],
+ans:"10 10 0 30 20 28 4 12",
+tip:"경계에서 낮은 쪽은 더 낮게(10→0), 높은 쪽은 더 높게(20→30) → 대비가 커져서 선명! c가 −1인 이유는 커널 가운데가 −2(음수)라서예요."},
+
+{id:"hw19",ch:"ch06-2",no:"과제 19",src:"교수님 풀이",title:"LoG 결과로 엣지 판단",
+q:"8×8 입력에 LoG 3×3 (σ=0.5)을 적용한 결과에서, 초록 동그라미 2.0133 위치가 엣지인지 판단하세요 (T = 1).",
+steps:[
+"<b>주변 8칸을 마주 보는 4쌍으로 묶기.</b> 위↔아래 (1.2058 ↔ 2.8154), 왼↔오 (0.4038 ↔ −2.4171), 대각선 ↖↘ (0 ↔ −7.2404), 대각선 ↗↙ (−4.0212 ↔ 1.2058)",
+"<b>조건 1: 부호가 다른 쌍이 2개 이상?</b> 왼↔오 (+, −) ✔, ↗↙ (−, +) ✔. 위↔아래는 둘 다 +, ↖↘는 0이라 부호가 없어요. → 2쌍이니 통과",
+"<b>조건 2: 그 쌍들의 차이가 T보다 큼?</b> 1.2058 − (−4.0212) = <b>5.227</b> > 1 ✔, 0.4038 − (−2.4171) = <b>2.8209</b> > 1 ✔",
+"<b>둘 다 통과 → 엣지!</b>"],
+ans:"초록 동그라미(2.0133) 위치는 엣지다",
+tip:"‘부호 다른 쌍 2개 이상’ + ‘그 차이가 모두 T보다 큼’ 두 가지만 기억! 0은 + 도 − 도 아니에요."},
+
+{id:"hw20",ch:"ch07",no:"과제 20",src:"교수님 풀이",title:"Erosion (침식) A ⊖ B",
+q:"6×6 A에 구조 요소 B = [1 1 1] (가로)로 Erosion을 적용하세요.",
+steps:[
+"CODE:A\n0 1 0 0 0 0\n0 1 1 0 0 0\n0 1 1 1 0 0\n0 1 1 1 1 0\n1 1 1 0 0 0\n0 0 0 1 1 1",
+"<b>규칙: 나 + 왼쪽 + 오른쪽이 모두 1일 때만 1.</b> 세 칸짜리 막대 도장을 찍었을 때 도장이 전부 1 위에 올라가야 살아남아요. 하나라도 0이면 0",
+"<b>판 바깥은 0으로 봐요.</b> 그래서 맨 왼쪽·맨 오른쪽 칸은 무조건 0",
+"줄마다 확인: 0번 줄 1이 하나뿐 → 전부 0. 1번 줄 ‘1 1’ 두 개뿐 → 전부 0. 2번 줄 ‘1 1 1’의 가운데(2열)만 1. 3번 줄 ‘1 1 1 1’ → 2열, 3열이 1. 4번 줄 ‘1 1 1’이 0열부터 → 1열만 1. 5번 줄 ‘1 1 1’이 3~5열 → 4열만 1"],
+ans:"CODE:0 0 0 0 0 0\n0 0 0 0 0 0\n0 0 1 0 0 0\n0 0 1 1 0 0\n0 1 0 0 0 0\n0 0 0 0 1 0",
+tip:"Erosion은 ‘전부 겹쳐야 1’ → 물체가 깎여서 작아져요."},
+
+{id:"hw21",ch:"ch07",no:"과제 21",src:"교수님 풀이",title:"Dilation (팽창) A ⊕ B",
+q:"같은 A에 B = [1 1 1] (가로)로 Dilation을 적용하세요.",
+steps:[
+"<b>규칙: 나 + 왼쪽 + 오른쪽 중 하나라도 1이면 1.</b> 1이 있는 칸은 양옆으로 한 칸씩 번져요. 잉크 번지기처럼!",
+"0번 줄 0 1 0 0 0 0 → 1이 양옆으로 → 1 1 1 0 0 0",
+"1번 줄 0 1 1 0 0 0 → 1 1 1 1 0 0, 2번 줄 → 1 1 1 1 1 0, 3번 줄 0 1 1 1 1 0 → 1 1 1 1 1 1",
+"4번 줄 1 1 1 0 0 0 → 1 1 1 1 0 0, 5번 줄 0 0 0 1 1 1 → 0 0 1 1 1 1"],
+ans:"CODE:1 1 1 0 0 0\n1 1 1 1 0 0\n1 1 1 1 1 0\n1 1 1 1 1 1\n1 1 1 1 0 0\n0 0 1 1 1 1",
+tip:"Dilation은 ‘하나라도 겹치면 1’ → 물체가 커지고 구멍이 메워져요."},
+
+{id:"hw22",ch:"ch08",no:"과제 22",src:"내가 푼 풀이 (검토 완료: 맞아요)",title:"점 a의 SSD S(0,1)",
+q:"ch08 4쪽 슬라이드의 점 a에 대해 S(0,1)을 구하세요 (3×3 마스크).",
+steps:[
+"<b>점 a 위치 찾기.</b> a는 (y, x) = (7, 7)",
+"<b>① 원래 영역 (a 중심 3×3, y 6~8, x 6~8).</b> [1 0 0 / 1 1 0 / 0 0 0]",
+"<b>② 오른쪽으로 한 칸 민 영역 (u=1 → x 7~9).</b> [0 0 0 / 1 0 0 / 0 0 0]",
+"<b>③ 같은 위치끼리 빼기 (밀린 것 − 원래).</b> [−1 0 0 / 0 −1 0 / 0 0 0]",
+"<b>④ 제곱.</b> 음수도 양수가 돼요: [1 0 0 / 0 1 0 / 0 0 0]",
+"<b>⑤ 모두 더하기.</b> 1 + 1 = <b>2</b>"],
+ans:"S(0,1) = 2",
+tip:"슬라이드 표에도 v=0, u=1 → 2라고 나와 있어요. 다른 점·다른 방향이 나와도 ①~⑤ 순서 그대로! 쉽게 보면 ‘내 오른쪽 값 − 내 값’을 9칸에서 해서 제곱해 더하는 거예요."}
+];
+
+const PAST=[
+{id:"p-dct-mul",ch:"ch04",no:"기출",src:"24-2",title:"4×4 2D DCT의 곱셈 개수",
+q:"4×4 블록에서 2D DCT를 할 때 곱셈 개수는?",
+steps:[
+"<b>슬라이드 8×8 계산법 그대로 숫자만 4로.</b> 상수(C(u)) 곱은 무시해요.",
+"<b>2D DCT를 그대로 하면:</b> 계수 하나 F(u,v)를 만들 때 16칸 픽셀마다 cos 두 개를 곱해요 → 16 × 2 = 32번. 계수가 16개 → 16 × 16 × 2 = <b>512번</b>",
+"<b>1D DCT를 가로, 세로 두 번 하면:</b> 계수 하나에 4번 곱셈, 한 줄에 계수 4개 → 4 × 4 = 16번, 4줄 → 64번. 세로도 64번 → <b>128번</b>"],
+ans:"2D 직접: 16 × 16 × 2 = 512번 / 1D 두 번(분리성): 64 + 64 = 128번",
+tip:"8×8이면 64×64×2 = 8,192번 vs 512+512 = 1,024번. 공식: 2D 직접 = N²×N²×2, 1D 두 번 = N×N×N×2"},
+
+{id:"p-dct",ch:"ch04",no:"기출",src:"24-2",title:"DCT 계산",
+q:"DCT 계수를 계산하라 (과제 11, 12 유형).",
+steps:[
+"<b>DC(F(0,0)) 문제면:</b> cos(0) = 1이라 그냥 모든 값을 더하고 C(0)·C(0)을 곱해요. 8×8이면 C(0)·C(0) = 1/8 → <b>F(0,0) = 합 ÷ 8</b>",
+"<b>연습:</b> 8×8 모든 값이 2라면? 합 = 2 × 64 = 128 → F(0,0) = 128 ÷ 8 = <b>16</b>, 값이 다 같으니 AC는 전부 0",
+"<b>Fast 1D DCT 문제면:</b> ① 양 끝 짝꿍 더하기 (1)~(4) ② 빼기 (5)=(2)−(3), (6)=(1)−(4) ③ cos 곱해서 더하기 ④ ÷2 → 과제 12 풀이 그대로"],
+ans:"과제 11 (F(0,0)=8, F(0,1)=0), 과제 12 (F(6) = cos(π/8) − 3cos(3π/8)) 방식으로 풀기",
+tip:"과제 문제 숫자만 바꿔 나올 가능성이 커요. 과제 11·12를 꼭 손으로 한 번씩 풀어 보세요."},
+
+{id:"p-median-rep",ch:"ch05-2",no:"기출",src:"24-2",title:"Replicate 패딩 + 1×3 Median 필터",
+q:"Replicated padding을 한 1×3 median filtered 결과를 구하라.",
+steps:[
+"<b>연습 숫자로 해볼게요:</b> 10 12 255 11 13 (시험에선 숫자가 달라요)",
+"<b>패딩: 양 끝값 복사.</b> 10 | 10 12 255 11 13 | 13",
+"<b>세 개씩 묶어서 줄 세우고 가운데 고르기.</b> (10,10,12) → 10, (10,12,255) → 12, (12,255,11) → 11 12 255 → 12, (255,11,13) → 11 13 255 → 13, (11,13,13) → 13"],
+ans:"(연습) 10 12 12 13 13 — 255가 사라졌어요",
+tip:"평균(Box)이었다면 255 때문에 주변이 92 같은 큰 값이 됐을 거예요. 줄 세우기 전에 꼭 작은 수부터 정렬!"},
+
+{id:"p-median-lpf",ch:"ch05-2",no:"기출 O/X",src:"24-2",title:"Median 필터는 low pass filter인가?",
+q:"Median filter는 low pass filter인가?",
+steps:[
+"<b>LPF는 ‘선형’ 필터예요.</b> 커널을 곱하고 더하는(convolution) 방식이라 주파수로 설명할 수 있어요 (Y(f) = X(f)·H(f)).",
+"<b>Median은 비선형 필터예요.</b> 곱하고 더하는 게 아니라 ‘줄 세워서 가운데 고르기’라서 주파수 응답 H(f)로 설명할 수 없어요. 슬라이드에도 ‘non-linear filter’라고 나와요.",
+"<b>그래도 효과는 부드럽게(노이즈 제거) 해요.</b> 그래서 헷갈리게 내는 문제!"],
+ans:"X (Median은 비선형 필터라 LPF가 아니다. 다만 노이즈를 줄이는 스무딩 효과는 있다)",
+tip:"비선형 = 입력을 2배 해도 출력이 꼭 2배가 되지 않는 것. 서술형이면 ‘비선형이라서’ 이유를 꼭 같이 쓰세요."},
+
+{id:"p-box",ch:"ch05-2",no:"기출",src:"24-2",title:"Box 필터 적용하기",
+q:"Box filter를 적용하라 (과제 14 유형).",
+steps:[
+"<b>순서: 패딩 → 세 칸 평균 → 반올림.</b>",
+"<b>연습:</b> 30 60 90, 1×3 Box, Replicate 패딩 → 30 | 30 60 90 | 90",
+"(30+30+60)/3 = 40, (30+60+90)/3 = 60, (60+90+90)/3 = 80"],
+ans:"(연습) 40 60 80 / 실제 문제는 과제 14 풀이 방식 그대로",
+tip:"Zero 패딩이면 끝 칸이 확 작아지고(0이 섞여서), Replicate면 덜 작아져요."},
+
+{id:"p-lpf-sharp",ch:"ch05-2",no:"기출",src:"24-2, 23-2",title:"LPF(Replicate 패딩)로 Sharpening",
+q:"Replicate padding을 적용한 뒤 sharpened image를 구하라 / LPF를 통한 샤프닝 (두 기출이 같은 유형이라 하나로 묶었어요).",
+steps:[
+"<b>4단계 주문을 외워요: 패딩 → 흐리게 → 빼기 → 더하기</b>",
+"① 패딩 (끝값 복사) ② Box 필터로 흐린 그림 f̄ 만들기 (반올림) ③ 마스크 = 원본 − 흐린 그림 ④ 결과 = 원본 + k × 마스크",
+"<b>과제 15 예:</b> 100 100 120 100 100 → 흐림 100 107 107 107 100 → 마스크 0 −7 13 −7 0 → 결과 100 93 133 93 100"],
+ans:"과제 15와 같은 방식 (예: 100 93 133 93 100)",
+tip:"k가 2라면 마스크를 2배 해서 더해요 (highboost): 100 86 146 86 100. 결과를 원본과 비교해 ‘대비가 커졌다’고 서술!"},
+
+{id:"p-median-sharp",ch:"ch05-2",no:"기출",src:"24-2",title:"Median 필터로 Sharpening",
+q:"미디언 필터 샤프닝 (Box 대신 Median으로 흐린 그림을 만들어 샤프닝).",
+steps:[
+"<b>방법은 LPF 샤프닝과 똑같고, ‘흐리게’ 단계만 Median으로 바꿔요.</b>",
+"<b>연습:</b> 100 100 120 100 100, 1×3 Median, Replicate 패딩 → 100 | 100 100 120 100 100 | 100",
+"Median: (100,100,100)→100, (100,100,120)→100, (100,120,100)→100, (120,100,100)→100, (100,100,100)→100 → 흐린 그림 100 100 100 100 100",
+"마스크 = 원본 − 흐린 그림 = 0 0 20 0 0 → 결과(k=1) = 100 100 140 100 100"],
+ans:"(연습) 100 100 140 100 100",
+tip:"Box로 하면 옆 칸이 93으로 내려갔지만, Median은 옆 칸은 그대로(100)이고 튀는 칸만 더 커져요. 문제에 쓰인 필터가 뭔지 꼭 확인!"},
+
+{id:"p-gauss-random",ch:"ch05-2",no:"기출 선택",src:"24-2",title:"Box vs Gaussian: 랜덤 노이즈 제거에 더 좋은 것은?",
+q:"박스필터와 가우시안필터 중 랜덤노이즈 제거에 더 탁월한 것은?",
+steps:[
+"슬라이드: ‘Gaussian filter is effective for removing random noises’",
+"Gaussian은 가운데(나 자신)에 가중치를 더 줘서 원래 모습을 덜 망가뜨리고(블러 적음) 노이즈는 줄여요."],
+ans:"Gaussian 필터",
+tip:"랜덤 노이즈 → Gaussian, 소금·후추 노이즈 → Median. 짝으로 외우기!"},
+
+{id:"p-median-sp",ch:"ch05-2",no:"기출 선택",src:"24-2",title:"Box vs Median: salt & pepper 노이즈에 더 효과적인 것은?",
+q:"박스필터와 미디언필터 중 salt&pepper 노이즈에 더 효과적인 것은?",
+steps:[
+"소금·후추 노이즈 = 255(흰 점), 0(검은 점)처럼 확 튀는 점",
+"Box(평균)는 튀는 값까지 섞어서 평균이 끌려가요. Median은 줄 세우면 튀는 값이 맨 끝으로 가서 무시돼요."],
+ans:"Median 필터",
+tip:"과제 16에서 255가 사라진 것 기억하기."},
+
+{id:"p-lap-hpf",ch:"ch06-1",no:"기출 O/X",src:"24-2 (2번 나옴)",title:"Laplacian은 high pass filter인가?",
+q:"라플라시안(laplacian filter)은 high pass filter인가? (두 기출이 같아서 하나로 묶었어요)",
+steps:[
+"<b>Laplacian = 2차 미분 = ‘변화’만 남기는 필터.</b> 커널 [1 −2 1]의 합은 1−2+1 = 0",
+"평평한 곳(값이 다 같은 곳, 저주파)에 대면 결과가 0 → 사라져요.",
+"값이 확 바뀌는 곳(엣지, 고주파)만 큰 값으로 남아요 → 높은 주파수만 통과 = HPF"],
+ans:"O (Laplacian은 high pass filter)",
+tip:"Box, Gaussian = LPF (평균 내서 부드럽게), Laplacian = HPF (차이를 뽑아서 엣지). 커널 합이 0이면 HPF 쪽이라고 기억!"},
+
+{id:"p-lap-sharp",ch:"ch06-1",no:"기출",src:"24-2",title:"Laplacian으로 Sharpening",
+q:"라플라시안을 통해 샤프닝하라 (과제 18 유형).",
+steps:[
+"<b>순서: Laplacian 결과 → 원본에서 빼기 (c = −1).</b>",
+"<b>연습:</b> 10 10 20 20, 패딩 없음 → 가운데 두 칸만: 10+20−20 = 10, 10+20−40 = −10",
+"원본 가운데 두 칸 10 20 → 10 − 10 = 0, 20 − (−10) = 30"],
+ans:"(연습) 0 30 / 실제는 과제 18 방식 (예: 10 10 0 30 20 28 4 12)",
+tip:"패딩 없으면 양 끝이 잘려서 결과 칸 수가 줄어요. 원본도 같은 칸만 써야 해요!"},
+
+{id:"p-log-gauss",ch:"ch06-2",no:"기출 서술",src:"24-2 (3번 나옴)",title:"LoG에서 Gaussian을 쓰는 이유 (Laplacian 전에 Gaussian을 적용하는 이유)",
+q:"LoG에 가우시안이 쓰이는 이유는? / 라플라시안 필터를 적용하기 전에 가우시안 필터를 적용하는 이유는? / LoG에서 가우시안 필터를 적용하는 이유는? (세 기출이 같아서 하나로 묶었어요)",
+steps:[
+"<b>Laplacian은 아주 예민해요.</b> 작은 변화도 다 잡아서 노이즈까지 엣지로 착각해요 (쓸데없는 엣지가 많이 생김).",
+"<b>그래서 먼저 Gaussian으로 부드럽게(노이즈 제거)</b> 한 다음 Laplacian을 적용해요.",
+"<b>그런데 필터를 두 번 쓰면 비효율적</b> → 두 필터를 미리 합쳐 하나의 커널로 만든 게 LoG (convolution은 미리 합쳐도 결과가 같아요)."],
+ans:"노이즈 때문에 생기는 불필요한 엣지를 줄이기 위해 Gaussian으로 먼저 스무딩한다. 두 번 적용은 비효율적이라 하나로 합친 LoG를 쓴다.",
+tip:"서술형 키워드: 노이즈, 불필요한 엣지, 스무딩(LPF), 한 번에(효율)."},
+
+{id:"p-sobel",ch:"ch06-2",no:"기출",src:"24-2",title:"Sobel로 gradient direction과 edge direction 구하기",
+q:"Sobel 필터를 활용해서 edge direction과 gradient direction을 구하라.",
+steps:[
+"<b>연습 3×3:</b> [10 10 50 / 10 10 50 / 10 10 50] (왼쪽 어둡고 오른쪽 밝음)",
+"<b>① X 커널 [−1 0 1; −2 0 2; −1 0 1] 곱해서 더하기 → dx.</b> 줄마다 (오른쪽 − 왼쪽): (50−10)×1 + (50−10)×2 + (50−10)×1 = 40 + 80 + 40 = <b>160</b>",
+"<b>② Y 커널 [−1 −2 −1; 0 0 0; 1 2 1] → dy.</b> (아래줄 − 윗줄): (10+20+50) − (10+20+50) = <b>0</b>",
+"<b>③ gradient 방향 = (dx, dy) = (160, 0)</b> → 오른쪽(→). 밝아지는 쪽을 가리켜요.",
+"<b>④ edge 방향 = gradient에 수직.</b> (−dy, dx) = (0, 160) → 세로(↕). 실제로 경계선이 세로로 서 있죠!"],
+ans:"(연습) gradient (160, 0) → 가로 방향, edge (0, 160) → 세로 방향",
+tip:"기울기로 풀면: gradient 기울기 dy/dx, edge 기울기 −dx/dy (곱하면 −1). 마지막 수업에서 ‘무조건 나온다’고 하신 유형!"},
+
+{id:"p-log-edge",ch:"ch06-2",no:"기출",src:"24-2, 23-2 (3번 나옴)",title:"LoG 결과로 엣지인지 판단하기",
+q:"LoG 결과 활용해서 에지 판단하기 / Log에서 엣지인지 아닌지 판단하기 / 해당 부분이 edge인지 설명하시오 (세 기출이 같아서 하나로 묶었어요).",
+steps:[
+"<b>과제 19와 다른 점(빨간 동그라미 5.6308)으로 연습해요.</b> 주변: 위 −7.2404, 아래 0.4038, 왼 3.2191, 오 3.6175, ↖ −3.2246, ↘ 2.0133, ↗ −11.2616, ↙ 0",
+"<b>조건 1 (부호 다른 쌍 2개 이상).</b> 위↔아래 (−, +) ✔, ↖↘ (−, +) ✔, 왼↔오 (+, +) ✘, ↗↙ (−, 0) ✘ → 2쌍 통과",
+"<b>조건 2 (차이 > T=1).</b> 0.4038 − (−7.2404) = 7.6442 ✔, 2.0133 − (−3.2246) = 5.2379 ✔",
+"<b>결론 쓰기:</b> “부호가 다른 쌍이 2개 이상이고, 그 차이가 모두 임계값보다 크므로 엣지이다.”"],
+ans:"(연습) 5.6308 위치는 엣지",
+tip:"서술형은 ① 어떤 쌍이 부호가 다른지 ② 차이 계산 ③ T와 비교 ④ 결론, 4줄로 쓰면 부분점수 잘 받아요. T를 크게 주면 엣지가 아닐 수도 있어요!"},
+
+{id:"p-open-conn",ch:"ch07",no:"기출",src:"24-2",title:"Opening과 Closing 중 connectivity를 감소시키는 것은?",
+q:"Opening과 closing 중 어떤 게 connectivity를 감소시키는가?",
+steps:[
+"<b>Opening = Erosion(깎기) 먼저 → Dilation(불리기).</b> 먼저 깎을 때 가는 다리(연결)가 끊어져요. 다시 불려도 끊긴 건 안 붙어요 → 물체 사이가 떨어짐",
+"<b>Closing = Dilation 먼저 → Erosion.</b> 먼저 불릴 때 틈이 메워져 붙어요 → 연결 증가"],
+ans:"Opening",
+tip:"O-pening은 ‘열기’ → 벌어진다(연결 감소), C-losing은 ‘닫기’ → 붙는다(연결 증가)."},
+
+{id:"p-ero-dil-draw",ch:"ch07",no:"기출",src:"24-2",title:"침식과 팽창 그림 그리기 (+ Opening, Closing 꼬리 문제)",
+q:"침식과 팽창 결과를 그려라. 오프닝과 클로징도 꼬리 문제로 나옴.",
+steps:[
+"<b>침식·팽창은 과제 20, 21 풀이 그대로.</b> 침식 = 도장이 전부 1 위에 있어야 1, 팽창 = 하나라도 겹치면 1",
+"<b>Opening = 침식 결과에 다시 팽창.</b> 과제 20 결과를 가로로 한 칸씩 번지게 해요.",
+"CODE:Opening (A⊖B)⊕B\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 1 1 1 0 0\n0 1 1 1 1 0\n1 1 1 0 0 0\n0 0 0 1 1 1",
+"<b>Closing = 팽창 결과에 다시 침식.</b> 과제 21 결과를 다시 깎아요 (판 바깥은 0).",
+"CODE:Closing (A⊕B)⊖B\n0 1 0 0 0 0\n0 1 1 0 0 0\n0 1 1 1 0 0\n0 1 1 1 1 0\n0 1 1 0 0 0\n0 0 0 1 1 0"],
+ans:"Opening: 맨 위 가는 줄(0·1번 줄)이 사라짐 / Closing: 모양 유지 (판 바깥을 0으로 봐서 맨 끝 칸 일부만 깎임)",
+tip:"Opening은 작은 것·가는 것을 없애요. 구조 요소 모양(예: 세로, 십자)이 바뀌어 나올 수 있으니 ‘도장 찍기’ 규칙으로 직접 그려 보세요. 이 A, B로 만든 연습이라 실제 시험 모양과 다를 수 있어요."},
+
+{id:"p-corner-ox",ch:"ch08",no:"기출 O/X",src:"24-2",title:"코너는 정말 코너인 부분만 의미한다",
+q:"코너는 정말 코너인 부분만 의미한다 (O/X)",
+steps:[
+"슬라이드: 코너처럼 생기지 않아도 다른 사진에서 다시 찾을 수 있으면(repeatability) 좋은 특징점이에요.",
+"Harris 결과(C > 0.02)인 점들도 다 코너처럼 보이지는 않아요."],
+ans:"X",
+tip:"‘코너’ = 진짜 모서리 모양이 아니라 ‘매칭하기 좋은 특징점’이라는 뜻으로 써요."}
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plain=s=>String(s).replace(/<[^>]+>/g,"").replace(/^CODE:/,"");
+const ALL={id:"all",tab:"전체"};
+const SEGS=[["sum","요약"],["hw","과제 풀이"],["past","기출 풀이"],["log","질문 기록"]];
+let cur="all",seg="sum",busy=false,sample=null,store=null,LOG=[],chats={},hideAns=false;
+try{const s=JSON.parse(localStorage.getItem("cvqa-ui")||"{}");if([ALL,...CH].some(c=>c.id===s.cur))cur=s.cur;if(SEGS.some(x=>x[0]===s.seg))seg=s.seg}catch(_){}
+const saveUI=()=>{try{localStorage.setItem("cvqa-ui",JSON.stringify({cur,seg}))}catch(_){}};
+const chName=id=>id==="all"?"전체":(CH.find(c=>c.id===id)||{}).tab||id;
+const inCh=a=>cur==="all"?a:a.filter(x=>x.ch===cur);
+const logIn=()=>inCh(LOG).sort((a,b)=>b.t-a.t);
+
+function tabs(){
+ $("tabs").innerHTML=[ALL,...CH].map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${c.id===cur}">${c.id==="all"?"전체":c.tab}</button>`).join("");
+ const n={hw:inCh(HW).length,past:inCh(PAST).length,log:logIn().length};
+ $("seg").innerHTML=SEGS.map(([k,l])=>`<button type="button" data-s="${k}" aria-pressed="${k===seg}">${l}${k in n?`<span class="n">${n[k]}</span>`:""}</button>`).join("");
+ $("scope").textContent="범위: "+chName(cur);
+}
+const list=(it,tag="ul")=>{let n=0;return `<${tag}>${it.map(x=>x.startsWith("CODE:")?`<li style="list-style:none"><pre>${esc(x.slice(5))}</pre></li>`:`<li${tag==="ol"?` value="${++n}"`:""}>${x}</li>`).join("")}</${tag}>`};
+function sumView(){
+ if(cur==="all")return `<h2>기말 시험 포인트 모음</h2><p class="one">마지막 수업(12/10)에서 찍어주신 것과 PDF에 ‘시험’이라고 적힌 부분이에요. 과제는 거의 그대로 나온다는 선배 후기가 많아요.</p>`+
+  CH.map(c=>`<div class="exam"><h3>${c.tab}</h3><ul>${c.exam.map(e=>`<li>${e}</li>`).join("")}</ul></div>`).join("")+
+  `<div class="sec"><h3>교수님·선배 말씀</h3><ul><li>외우지 말고 푸는 방법을 알기. 숫자·점·모양을 바꿔서 냄.</li><li>과제로 나간 건 개념 안 보고도 풀 수 있어야 함. 논술형은 과제 그대로 나왔다는 후기.</li><li>문제가 영어로 나옴. 객관식·주관식·O/X·논술형. 풀이 과정을 자세히 쓰면 부분점수.</li><li>컬러 이미지: RGB 각각 적용, 또는 YUV로 바꿔 Y에만 적용 후 다시 RGB.</li></ul></div>`;
+ const c=CH.find(x=>x.id===cur);
+ return `<h2>${c.tab.split(" ")[0]} · ${c.title}</h2><p class="one">${c.one}</p><div class="exam"><h3>시험 포인트</h3><ul>${c.exam.map(e=>`<li>${e}</li>`).join("")}</ul></div>`+
+  c.secs.map(([t,it])=>`<div class="sec"><h3>${t}</h3>${list(it)}</div>`).join("")+
+  `<div class="chips">${c.qs.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+}
+function card(p){
+ return `<div class="prob" id="${p.id}"><div class="hd"><span class="tag">${p.no}</span><span class="tag src">${esc(p.src)}</span><h3>${p.title}</h3></div>
+ <div class="lab">문제</div><div class="qbox">${p.q}</div>
+ <div class="lab">풀이 방식</div><div class="steps">${list(p.steps,"ol")}</div>
+ <div class="ans${hideAns?" hide":""}"><div class="lab">정답</div><div class="val">${p.ans.startsWith("CODE:")?`<pre>${esc(p.ans.slice(5))}</pre>`:p.ans}</div></div>
+ <div class="tip">기억하기: ${p.tip}</div>
+ <div class="pbtns"><button type="button" data-ask="${p.id}">이 문제 질문하기</button></div></div>`;
+}
+function probView(arr,label){
+ const items=inCh(arr);
+ const head=`<h2>${label}${cur==="all"?"":" · "+chName(cur)}</h2><div class="tool"><button type="button" id="hideBtn">${hideAns?"정답 보이기":"정답 가리기 (혼자 풀어보기)"}</button></div>`;
+ if(!items.length)return head+`<p class="empty">이 챕터에는 ${label}할 문제가 없어요. 다른 챕터를 골라 보세요.</p>`;
+ const groups=CH.filter(c=>items.some(p=>p.ch===c.id));
+ return head+(label==="기출 풀이"?`<p class="one">23·24년 2학기 선배 후기에 적힌 기출이에요. 겹치는 문제는 하나로 묶었어요. 숫자가 없는 문제는 연습 숫자로 풀었어요.</p>`:`<p class="one">과제는 거의 그대로 시험에 나와요. ‘교수님 풀이’를 따라 쉬운 말로 풀었어요.</p>`)+
+  groups.map(c=>`<div class="grp">${c.tab}</div>`+items.filter(p=>p.ch===c.id).map(card).join("")).join("");
+}
+function logView(){
+ const items=logIn();
+ const head=`<h2>질문 기록 · ${chName(cur)}</h2><p class="one">질문한 시간을 누르면 답이 펼쳐져요.${store?"":" (이 기기에만 저장돼요)"}</p>`;
+ if(!items.length)return head+`<p class="empty">아직 이 챕터에서 한 질문이 없어요. 오른쪽에서 물어보세요.</p>`;
+ return head+`<div class="log">${items.map(e=>`<details data-id="${esc(e.id)}"><summary><span class="when">${esc(fmt(e.t))} · ${esc(chName(e.ch))}</span><span class="qq"></span></summary><div class="aa"></div><button type="button" class="del" data-del="${esc(e.id)}">기록 삭제</button></details>`).join("")}</div>`;
+}
+function fmt(t){return new Date(t).toLocaleString("ko-KR",{month:"long",day:"numeric",weekday:"short",hour:"numeric",minute:"2-digit"})}
+function show(){
+ const v=$("view");
+ v.innerHTML=seg==="sum"?sumView():seg==="hw"?probView(HW,"과제 풀이"):seg==="past"?probView(PAST,"기출 풀이"):logView();
+ if(seg==="log")for(const d of v.querySelectorAll("details")){const e=LOG.find(x=>x.id===d.dataset.id);d.querySelector(".qq").textContent=e.q;d.querySelector(".aa").textContent=e.a}
+ tabs();renderChat();
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.id;saveUI();show()});
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg=b.dataset.s;saveUI();show();$("view").scrollIntoView({block:"start",behavior:"smooth"})});
+$("view").addEventListener("click",e=>{
+ const q=e.target.closest("[data-q]");if(q){$("q").value=q.dataset.q;ask();return}
+ const a=e.target.closest("[data-ask]");if(a){const p=[...HW,...PAST].find(x=>x.id===a.dataset.ask);$("q").value=`[${p.no} ${plain(p.title)}] `;$("q").focus();$("qa").scrollIntoView({block:"nearest",behavior:"smooth"});return}
+ if(e.target.id==="hideBtn"){hideAns=!hideAns;show();return}
+ const h=e.target.closest(".ans.hide .val");if(h){h.parentElement.classList.remove("hide");return}
+ const d=e.target.closest("[data-del]");if(d)delLog(d.dataset.del);
+});
+$("toLog").addEventListener("click",()=>{seg="log";saveUI();show();$("view").scrollIntoView({block:"start",behavior:"smooth"})});
+
+/* 기록 저장: 가능하면 계정에, 아니면 이 브라우저에 */
+const LS="cvqa-log";
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(_){return[]}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(LOG))}catch(_){}}
+async function addLog(e){LOG.push(e);if(store){try{await store.db.doc(store.base+"/"+e.id).set(e);return}catch(_){}}lsSave()}
+async function delLog(id){LOG=LOG.filter(x=>x.id!==id);if(store){try{await store.db.doc(store.base+"/"+id).delete()}catch(_){}}lsSave();show()}
+
+function renderChat(){
+ const box=$("chat");box.innerHTML="";
+ const c=chats[cur]||[];
+ if(!c.length){bubble("bot",cur==="all"?"안녕하세요! 위에서 챕터를 고르고 궁금한 걸 물어보세요. 문제 카드의 ‘이 문제 질문하기’를 눌러도 돼요.":`${chName(cur)}에 대해 궁금한 걸 물어보세요. 질문과 답은 이 챕터 기록에 남아요.`,"도우미");return}
+ for(const m of c)bubble(m.role==="user"?"me":"bot",m.content,m.role==="user"?"":"답변");
+}
+function bubble(cls,text,who){const d=document.createElement("div");d.className="msg "+cls;if(who){const t=document.createElement("span");t.className="who";t.textContent=who;d.append(t)}const s=document.createElement("span");s.textContent=text;d.append(s);$("chat").append(d);$("chat").scrollTop=1e9;return s}
+
+function probText(p){return `[${p.no} ${plain(p.title)} (${p.ch}, ${p.src})]\n문제: ${plain(p.q)}\n풀이: ${p.steps.map(plain).join(" / ")}\n정답: ${plain(p.ans)}\n기억하기: ${plain(p.tip)}`}
+function notesText(c){return `[${c.id} ${c.title}]\n${plain(c.one)}\n시험 포인트: ${c.exam.map(plain).join(" / ")}\n`+c.secs.map(([t,it])=>`- ${t}: `+it.map(plain).join(" / ")).join("\n")}
+function offline(q){
+ const words=q.toLowerCase().split(/[\s,.?!\[\]()]+/).filter(w=>w.length>1);
+ const pool=[];
+ for(const c of inCh(CH))for(const [t,it] of [["시험 포인트",c.exam],...c.secs])for(const x of it)pool.push(`[${c.id} · ${t}] ${plain(x)}`);
+ for(const p of inCh([...HW,...PAST]))pool.push(`[${p.no} · ${plain(p.title)}] 정답: ${plain(p.ans)} / ${plain(p.tip)}`);
+ const hits=pool.map(s=>[words.filter(w=>s.toLowerCase().includes(w)).length,s]).filter(h=>h[0]).sort((a,b)=>b[0]-a[0]);
+ return hits.length?"노트에서 찾은 관련 내용이에요:\n\n"+hits.slice(0,5).map(h=>"• "+h[1]).join("\n"):"노트에서 관련 내용을 못 찾았어요. 다른 단어로 물어봐 주세요.";
+}
+
+async function ask(){
+ const q=$("q").value.trim();if(!q||busy)return;
+ busy=true;$("go").disabled=true;$("q").value="";
+ const ch=cur;chats[ch]=chats[ch]||[];
+ if(!(chats[ch].length))$("chat").innerHTML="";
+ bubble("me",q);
+ let answer="";
+ if(!sample){answer=offline(q);bubble("bot",answer,"노트 검색")}
+ else{
+  const out=bubble("bot","생각하는 중…","답변");
+  const sys=`너는 성신여대 컴퓨터 비전(이규중 교수님) 기말고사를 준비하는 학생의 과외 선생님이야. 초등학생에게 가르치듯 아주 쉬운 말과 비유로, 짧고 친절하게 한국어로 답해. 아래 노트와 과제·기출 풀이가 수업 내용이야. 노트와 풀이에 있는 방법·숫자를 우선 쓰고, 계산은 단계별로 숫자를 보여 줘. 관련 챕터나 문제 번호(예: ch07, 과제 20)를 앞에 붙여. 시험에 나온다고 표시된 내용이면 "시험 포인트"라고 알려 줘. 노트에 없는 내용은 일반 지식으로 답하되 "수업 노트에는 없는 내용"이라고 밝혀. 마크다운 기호(#, **) 없이 평문으로, 줄바꿈과 •만 써.\n\n학생이 보고 있는 범위: ${chName(ch)}\n\n=== 요약 노트 ===\n${inCh(CH).map(notesText).join("\n\n")}\n\n=== 과제 풀이 ===\n${inCh(HW).map(probText).join("\n\n")}\n\n=== 기출 풀이 ===\n${inCh(PAST).map(probText).join("\n\n")}`;
+  const msgs=[...chats[ch].slice(-10),{role:"user",content:q}];
+  const input=[{role:"user",content:sys+"\n\n=== 질문 ===\n"+msgs[0].content},...msgs.slice(1)];
+  try{
+   const r=await sample(input,{cache:false,onText:({text})=>{out.textContent=text;$("chat").scrollTop=1e9}});
+   answer=r.text;out.textContent=answer;
+  }catch(e){
+   if(e&&e.code==="not_granted"){sample=null;answer=offline(q);out.textContent=answer;out.previousSibling.textContent="노트 검색";$("mode").textContent="Claude 연결이 허용되지 않아 노트 검색으로 답해요."}
+   else{out.textContent=(e&&e.code==="rate_limited")?"지금 질문이 많아요. 잠시 후 다시 보내 주세요.":"답을 못 받았어요. 다시 보내 주세요.";busy=false;$("go").disabled=false;return}
+  }
+ }
+ chats[ch].push({role:"user",content:q},{role:"assistant",content:answer});
+ const t=Date.now();
+ await addLog({id:"q"+t+Math.random().toString(36).slice(2,6),ch,q,a:answer,t});
+ tabs();if(seg==="log")show();
+ busy=false;$("go").disabled=false;
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();ask()});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}});
+$("clr").addEventListener("click",()=>{chats[cur]=[];renderChat()});
+
+LOG=lsLoad();
+show();
+(async()=>{try{sample=await window.claude?.use?.("sample")}catch(_){sample=null}
+ $("mode").textContent=sample?"Claude가 노트와 풀이를 바탕으로 쉽게 답해 줘요. 질문은 챕터별로 기록돼요.":"지금은 노트 검색으로 답해요 (Claude 연결 없음).";})();
+(async()=>{
+ try{
+  const [db,user]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")]);
+  if(!db||!user)return;
+  const uid=await user.id();if(!uid)return;
+  const base="data/users/"+uid;
+  const timer=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000));
+  const snap=await Promise.race([db.collection(base).get(),timer]);
+  const remote=snap.docs.map(d=>d.data()).filter(x=>x&&x.id&&x.q);
+  store={db,base};
+  const local=lsLoad().filter(x=>!remote.some(r=>r.id===x.id));
+  for(const e of local){try{await db.doc(base+"/"+e.id).set(e)}catch(_){}}
+  const pending=LOG.filter(x=>!remote.some(r=>r.id===x.id)&&!local.some(l=>l.id===x.id));
+  LOG=[...remote,...local,...pending];
+  try{localStorage.removeItem(LS)}catch(_){}
+  show();
+ }catch(_){store=null}
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
