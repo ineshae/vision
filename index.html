@@ -78,6 +78,10 @@ ul,ol{margin:0;padding-left:22px}li{margin:4px 0}
 .log .when{font-size:14px;color:var(--mute)}
 .log .qq{font-weight:600}
 .log .aa{padding:0 14px 12px;white-space:pre-wrap}
+.edq{display:block;margin-top:6px;background:none;border:0;color:#c9d3ee;text-decoration:underline;cursor:pointer;font-size:13px;min-height:32px;padding:0}
+.edbox textarea{width:100%;min-height:70px;padding:8px;border-radius:8px;border:1px solid var(--acc);background:var(--bg);color:var(--ink);font-size:16px}
+.edb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.edb button{min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}.edb button:first-child{background:var(--acc);color:#fff;border-color:var(--acc)}
+.log .edbox{padding:0 14px}
 .log .del{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 14px}
 </style>
 <main>
@@ -845,7 +849,7 @@ function logView(){
  const items=logIn();
  const head=`<h2>질문 기록 · ${chName(cur)}</h2><p class="one">질문한 시간을 누르면 답이 펼쳐져요.${store?"":" (이 기기에만 저장돼요)"}</p>`;
  if(!items.length)return head+`<p class="empty">아직 이 챕터에서 한 질문이 없어요. 오른쪽에서 물어보세요.</p>`;
- return head+`<div class="log">${items.map(e=>`<details data-id="${esc(e.id)}"><summary><span class="when">${esc(fmt(e.t))} · ${esc(chName(e.ch))}</span><span class="qq"></span></summary><div class="aa"></div><button type="button" class="del" data-del="${esc(e.id)}">기록 삭제</button></details>`).join("")}</div>`;
+ return head+`<div class="log">${items.map(e=>`<details data-id="${esc(e.id)}"><summary><span class="when">${esc(fmt(e.t))} · ${esc(chName(e.ch))}${e.edited?` · 수정됨 ${esc(fmt(e.edited))}`:""}</span><span class="qq"></span></summary><div class="edbox"></div><div class="aa"></div><button type="button" class="del" data-edq="${esc(e.id)}">✎ 질문 고치기</button><button type="button" class="del" data-del="${esc(e.id)}">기록 삭제</button></details>`).join("")}</div>`;
 }
 function fmt(t){return new Date(t).toLocaleString("ko-KR",{month:"long",day:"numeric",weekday:"short",hour:"numeric",minute:"2-digit"})}
 function show(){
@@ -861,6 +865,7 @@ $("view").addEventListener("click",e=>{
  const a=e.target.closest("[data-ask]");if(a){const p=[...HW,...PAST].find(x=>x.id===a.dataset.ask);$("q").value=`[${p.no} ${plain(p.title)}] `;$("q").focus();$("qa").scrollIntoView({block:"nearest",behavior:"smooth"});return}
  if(e.target.id==="hideBtn"){hideAns=!hideAns;show();return}
  const h=e.target.closest(".ans.hide .val");if(h){h.parentElement.classList.remove("hide");return}
+ const eq=e.target.closest("[data-edq]");if(eq){openEdit(eq.dataset.edq,eq.closest("details").querySelector(".edbox"),eq.closest("details").querySelector(".aa"));return}
  const d=e.target.closest("[data-del]");if(d){delLog(d.dataset.del);return}
  const im=e.target.closest("[data-img]");if(im)openImg(im.dataset.img);
 });
@@ -946,7 +951,7 @@ function renderChat(){
  const box=$("chat");box.innerHTML="";
  const c=chats[cur]||[];
  if(!c.length){bubble("bot",cur==="all"?"안녕하세요! 위에서 챕터를 고르고 궁금한 걸 물어보세요. 문제 카드의 ‘이 문제 질문하기’를 눌러도 돼요.":`${chName(cur)}에 대해 궁금한 걸 물어보세요. 질문과 답은 이 챕터 기록에 남아요.`,"도우미");return}
- for(const m of c)bubble(m.role==="user"?"me":"bot",m.content,m.role==="user"?"":"답변");
+ for(const m of c){const sp=bubble(m.role==="user"?"me":"bot",m.content,m.role==="user"?"":"답변");sp.parentElement.dataset.id=m.id||"";if(m.role==="user"&&m.id){const b=document.createElement("button");b.type="button";b.className="edq";b.textContent="✎ 질문 고치기";b.dataset.edq=m.id;sp.parentElement.append(b)}}
 }
 function bubble(cls,text,who){const d=document.createElement("div");d.className="msg "+cls;if(who){const t=document.createElement("span");t.className="who";t.textContent=who;d.append(t)}const s=document.createElement("span");s.textContent=text;d.append(s);$("chat").append(d);$("chat").scrollTop=1e9;return s}
 
@@ -961,6 +966,12 @@ function offline(q){
  return hits.length?"노트에서 찾은 관련 내용이에요:\n\n"+hits.slice(0,5).map(h=>"• "+h[1]).join("\n"):"노트에서 관련 내용을 못 찾았어요. 다른 단어로 물어봐 주세요.";
 }
 
+function sysFor(ch){
+  const free=$("freeT").checked;
+  const sys=`너는 컴퓨터 비전 기말고사를 준비하는 대학생의 과외 선생님이자, 컴퓨터 비전·영상처리·수학·프로그래밍을 두루 잘 아는 Claude야. 초등학생에게 가르치듯 아주 쉬운 말과 비유로, 친절하게 한국어로 답해.
+${free?`학생의 질문에 네 지식을 마음껏 써서 충분히 자세하게 답해. 아래 노트와 과제·기출 풀이는 이 수업(성신여대 이규중 교수님)의 내용이니 참고 자료로 써. 수업 범위 밖의 개념, 배경 원리, 다른 예시, 직관적인 비유, 추가 연습 문제, 시험 대비 팁까지 자유롭게 설명해도 돼. 다만 수업 노트와 다르게 설명하는 부분(기호, 부호, 계산 순서 등)이 있으면 "수업 방식은 이렇다"고 함께 알려 줘서 시험에서 헷갈리지 않게 해.`:`아래 노트와 과제·기출 풀이의 방법과 숫자를 우선 써서 답하고, 노트에 없는 내용이면 "수업 노트에는 없는 내용"이라고 밝혀.`}
+계산은 단계별로 숫자를 보여 줘. 관련 챕터나 문제 번호(예: ch07, 과제 20)가 있으면 알려 주고, 시험에 나온다고 표시된 내용이면 "시험 포인트"라고 알려 줘. 마크다운 기호(#, **) 없이 평문으로, 줄바꿈과 •만 써.\n\n학생이 보고 있는 범위: ${chName(ch)}\n\n=== 요약 노트 ===\n${inCh(CH).map(notesText).join("\n\n")}\n\n=== 과제 풀이 ===\n${inCh(HW).map(probText).join("\n\n")}\n\n=== 기출 풀이 ===\n${inCh(PAST).map(probText).join("\n\n")}`;
+  return [sys,free]}
 async function ask(){
  const q=$("q").value.trim();if(!q||busy)return;
  busy=true;$("go").disabled=true;$("q").value="";
@@ -971,11 +982,8 @@ async function ask(){
  if(!sample){answer=offline(q);bubble("bot",answer,"노트 검색")}
  else{
   const out=bubble("bot","생각하는 중…","답변");
-  const free=$("freeT").checked;
-  const sys=`너는 컴퓨터 비전 기말고사를 준비하는 대학생의 과외 선생님이자, 컴퓨터 비전·영상처리·수학·프로그래밍을 두루 잘 아는 Claude야. 초등학생에게 가르치듯 아주 쉬운 말과 비유로, 친절하게 한국어로 답해.
-${free?`학생의 질문에 네 지식을 마음껏 써서 충분히 자세하게 답해. 아래 노트와 과제·기출 풀이는 이 수업(성신여대 이규중 교수님)의 내용이니 참고 자료로 써. 수업 범위 밖의 개념, 배경 원리, 다른 예시, 직관적인 비유, 추가 연습 문제, 시험 대비 팁까지 자유롭게 설명해도 돼. 다만 수업 노트와 다르게 설명하는 부분(기호, 부호, 계산 순서 등)이 있으면 "수업 방식은 이렇다"고 함께 알려 줘서 시험에서 헷갈리지 않게 해.`:`아래 노트와 과제·기출 풀이의 방법과 숫자를 우선 써서 답하고, 노트에 없는 내용이면 "수업 노트에는 없는 내용"이라고 밝혀.`}
-계산은 단계별로 숫자를 보여 줘. 관련 챕터나 문제 번호(예: ch07, 과제 20)가 있으면 알려 주고, 시험에 나온다고 표시된 내용이면 "시험 포인트"라고 알려 줘. 마크다운 기호(#, **) 없이 평문으로, 줄바꿈과 •만 써.\n\n학생이 보고 있는 범위: ${chName(ch)}\n\n=== 요약 노트 ===\n${inCh(CH).map(notesText).join("\n\n")}\n\n=== 과제 풀이 ===\n${inCh(HW).map(probText).join("\n\n")}\n\n=== 기출 풀이 ===\n${inCh(PAST).map(probText).join("\n\n")}`;
-  const msgs=[...chats[ch].slice(-10),{role:"user",content:q}];
+  const [sys,free]=sysFor(ch);
+  const msgs=[...chats[ch].slice(-10).map(m=>({role:m.role,content:m.content})),{role:"user",content:q}];
   const input=[{role:"user",content:sys+"\n\n=== 질문 ===\n"+msgs[0].content},...msgs.slice(1)];
   try{
    const r=await sample(input,{cache:false,modelTier:free?"complex":"default",onText:({text})=>{out.textContent=text;$("chat").scrollTop=1e9}});
@@ -985,12 +993,34 @@ ${free?`학생의 질문에 네 지식을 마음껏 써서 충분히 자세하�
    else{out.textContent=(e&&e.code==="rate_limited")?"지금 질문이 많아요. 잠시 후 다시 보내 주세요.":"답을 못 받았어요. 다시 보내 주세요.";busy=false;$("go").disabled=false;return}
   }
  }
- chats[ch].push({role:"user",content:q},{role:"assistant",content:answer});
- const t=Date.now();
- await addLog({id:"q"+t+Math.random().toString(36).slice(2,6),ch,q,a:answer,t});
+ const t=Date.now(),id="q"+t+Math.random().toString(36).slice(2,6);
+ chats[ch].push({role:"user",content:q,id},{role:"assistant",content:answer,id});
+ await addLog({id,ch,q,a:answer,t});
+ renderChat();
  tabs();if(seg==="log")show();
  busy=false;$("go").disabled=false;
 }
+
+async function saveLog(e){if(store){try{await store.db.doc(store.base+"/"+e.id).set(e);return}catch(_){}}lsSave()}
+function openEdit(id,box,ansEl){const e=LOG.find(x=>x.id===id);if(!e||!box)return;
+ box.innerHTML=`<textarea class="edt" rows="3"></textarea><div class="edb"><button type="button" data-k="re">고쳐서 다시 물어보기</button><button type="button" data-k="save">질문만 고치기</button><button type="button" data-k="no">취소</button></div>`;
+ const ta=box.querySelector("textarea");ta.value=e.q;ta.focus();
+ box.onclick=async ev=>{const k=ev.target.dataset.k;if(!k)return;if(k==="no"){box.innerHTML="";return}
+  const nq=ta.value.trim();if(!nq)return;box.querySelectorAll("button").forEach(b=>b.disabled=true);
+  await editEntry(e,nq,k==="re",t=>{if(ansEl)ansEl.textContent=t});box.innerHTML="";
+  if(seg==="log")show();else renderChat()}}
+async function editEntry(e,nq,reask,onText){
+ e.q=nq;e.edited=Date.now();
+ if(reask){
+  if(!sample){e.a=offline(nq);onText(e.a)}
+  else{onText("생각하는 중…");const [sys,free]=sysFor(e.ch);
+   try{const r=await sample([{role:"user",content:sys+"\n\n=== 질문 ===\n"+nq}],{cache:false,modelTier:free?"complex":"default",onText:({text})=>onText(text)});e.a=r.text}
+   catch(err){onText(err&&err.code==="rate_limited"?"지금 질문이 많아요. 잠시 후 다시 해 주세요.":"답을 못 받았어요. 질문만 고쳐졌어요.")}}}
+ const c=chats[e.ch]||[];for(const m of c)if(m.id===e.id)m.content=m.role==="user"?e.q:e.a;
+ await saveLog(e);tabs()}
+$("chat").addEventListener("click",ev=>{const b=ev.target.closest("[data-edq]");if(!b)return;const id=b.dataset.edq,bub=b.parentElement;
+ const bot=[...$("chat").children].find(x=>x!==bub&&x.dataset.id===id);const box=document.createElement("div");box.className="edbox";bub.after(box);b.remove();
+ openEdit(id,box,bot?bot.querySelector("span:last-child"):null)});
 $("f").addEventListener("submit",e=>{e.preventDefault();ask()});
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}});
 $("clr").addEventListener("click",()=>{chats[cur]=[];renderChat()});
