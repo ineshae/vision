@@ -557,8 +557,33 @@ steps:[
 "슬라이드: 코너처럼 생기지 않아도 다른 사진에서 다시 찾을 수 있으면(repeatability) 좋은 특징점이에요.",
 "Harris 결과(C > 0.02)인 점들도 다 코너처럼 보이지는 않아요."],
 ans:"X",
-tip:"‘코너’ = 진짜 모서리 모양이 아니라 ‘매칭하기 좋은 특징점’이라는 뜻으로 써요."}
+tip:"‘코너’ = 진짜 모서리 모양이 아니라 ‘매칭하기 좋은 특징점’이라는 뜻으로 써요."},
+{id:"p-moravec-why",ch:"ch08",no:"기출",src:"마지막 수업 · PDF 시험 표시",title:"Moravec이 a(코너)를 고르는 이유, 약점 → Harris가 나온 이유",
+q:"Moravec 알고리즘이 왜 점 a(코너)를 특징점으로 고르는지 설명하고, Moravec의 약점과 그 때문에 Harris Corner가 나온 이유를 쓰세요.",
+steps:["<b>Moravec 방법:</b> 점마다 상하좌우 4방향 (0,1), (0,−1), (1,0), (−1,0)으로 3×3 영역을 밀어 보고 S(SSD)를 구해요. 4개 중 <b>가장 작은 값 = C</b>",
+"<b>a (코너):</b> S = 2, 2, 3, 4 → C = <b>2</b>. 어느 방향으로 밀어도 값이 변해요.",
+"<b>b (변 위):</b> 변을 따라 위·아래로 밀면 똑같아서 S = 0 → C = 0. <b>c (하늘):</b> 어디로 밀어도 똑같아서 C = 0",
+"<b>판단:</b> C가 임계값(예: 1.5)보다 크면 특징점 → <b>a만 통과</b>. 최솟값이 크다 = 어느 방향으로도 변한다 = 다른 곳과 헷갈리지 않는 유일한 점(repeatability)",
+"<b>약점:</b> ① 노이즈에 약해요. ② 상하좌우 4방향만 봐서 <b>대각선 방향의 변화를 놓쳐요.</b>",
+"<b>Harris의 해결 ①:</b> 가중치 w 대신 <b>Gaussian G</b>를 써요 → 노이즈에 강해져요 (8쪽 ‘Gaussian Distribution: robust for the noise’).",
+"<b>Harris의 해결 ②:</b> <b>Taylor 전개</b>로 f(y+v, x+u) ≈ f(y,x) + v·dy + u·dx (1차식으로 근사) → S(v,u) ≈ ΣΣ G·(v·dy + u·dx)² → 행렬 <b>A</b>로 정리돼요. A는 (v,u)에 상관없이 정해져서 <b>모든 방향(실수 방향까지)을 한 번에</b> 봐요 (8쪽 ‘시험 나옴’)."],
+ans:"a는 4방향 S의 최솟값(C=2)이 임계값보다 커서 어느 방향으로 움직여도 값이 변하는 유일한 점이라 특징점이다. Moravec은 노이즈에 약하고 4방향만 봐서 대각선 변화를 놓친다. Harris는 Gaussian으로 노이즈에 강하게 하고, Taylor 전개로 S를 행렬 A로 근사해 모든 방향을 한 번에 고려한다.",
+tip:"서술형 키워드: 최솟값 C, 임계값, 어느 방향으로도 변함 / 노이즈, 4방향(대각선 놓침) / Gaussian, Taylor 전개(1차 근사), 행렬 A, 모든 방향."},
+{id:"p-harris-a",ch:"ch08",no:"기출",src:"마지막 수업 · PDF 12쪽 ‘시험범위’",title:"Harris 행렬 A 계산하기 (점 a)",
+q:"ch08 11쪽 12×12 이미지의 점 a = (7, 7)에 대해 dx = [−1 0 1], dy = [−1 0 1]ᵀ, 3×3 Gaussian G를 써서 행렬 A를 구하고, C = det(A) − k·(trace A)² (k = 0.04)로 코너인지 판단하세요.",
+steps:["<b>A의 모양 (왼쪽 위가 dy²!):</b> A = [ ΣΣG·dy²  ΣΣG·dy·dx ; ΣΣG·dy·dx  ΣΣG·dx² ]",
+"<b>① a 중심 3×3의 9칸마다 dx, dy 구하기.</b> dx = 오른쪽 값 − 왼쪽 값, dy = 아래쪽 값 − 위쪽 값. 예: (6,6) 칸 dx = f(6,7) − f(6,5) = 0 − 1 = −1, dy = f(7,6) − f(5,6) = 1 − 0 = 1",
+"슬라이드 ‘?’ 칸: (7,8) dx = f(7,9) − f(7,7) = −1, dy = f(8,8) − f(6,8) = 0 / (8,8) dx = 0, dy = 0",
+"CODE:dx = [-1 -1  0]    dy = [ 1  1  0]\n     [ 0 -1 -1]         [-1  0  0]\n     [ 0  0  0]         [-1 -1  0]",
+"<b>② 같은 위치끼리 제곱·곱하기</b>",
+"CODE:dx² = [1 1 0]   dy² = [1 1 0]   dy·dx = [-1 -1 0]\n      [0 1 1]         [1 0 0]           [ 0  0 0]\n      [0 0 0]         [1 1 0]           [ 0  0 0]",
+"<b>③ G와 같은 위치끼리 곱해서 모두 더하기.</b> G = [.0751 .1238 .0751 / .1238 .2042 .1238 / .0751 .1238 .0751]. 0인 칸은 사라지니까 1(또는 −1)인 칸의 G만 골라 더해요.",
+"dy² 칸: .0751 + .1238 + .1238 + .0751 + .1238 = 0.5216 → <b>0.522</b> / dx² 칸: .0751 + .1238 + .2042 + .1238 = 0.5269 → <b>0.527</b> / dy·dx 칸: .0751×(−1) + .1238×(−1) = −0.1989 → <b>−0.199</b> (소수 넷째 자리에서 반올림)",
+"<b>④ 코너 판단.</b> det = 0.522×0.527 − (−0.199)² = 0.2751 − 0.0396 = 0.2355, trace = 0.522 + 0.527 = 1.049 → C = 0.2355 − 0.04 × 1.049² ≈ <b>0.191</b> > 0.02 → 코너"],
+ans:"A = [0.522 −0.199 ; −0.199 0.527], C ≈ 0.191 > 0.02 → 점 a는 Harris Corner",
+tip:"4단계 주문: dx·dy 구하기 → 제곱·곱하기 → G 곱해서 다 더하기 → det − 0.04·trace². 고유값으로 풀면 λ ≈ 0.326, 0.724이고 λ1·λ2 = det와 같아요."}
 ];
+
 
 /* ===== 그림 위젯 ===== */
 const r1=v=>Math.round(v*10)/10;
@@ -728,6 +753,21 @@ medprac(el){
  el.addEventListener("input",()=>{q(".mmsg").textContent=""});
  load(0);
 },
+harris(el){
+ const F=SSDF,y0=7,x0=7,g=(y,x)=>F[y]?.[x]??0,G=[[.0751,.1238,.0751],[.1238,.2042,.1238],[.0751,.1238,.0751]];
+ const DX=[-1,0,1].map(i=>[-1,0,1].map(j=>g(y0+i,x0+j+1)-g(y0+i,x0+j-1))),DY=[-1,0,1].map(i=>[-1,0,1].map(j=>g(y0+i+1,x0+j)-g(y0+i-1,x0+j)));
+ const m=(f)=>DX.map((r,i)=>r.map((_,j)=>f(DX[i][j],DY[i][j])));
+ const X2=m((a,b)=>a*a),Y2=m((a,b)=>b*b),XY=m((a,b)=>a*b);
+ const sum=M=>M.flat().reduce((s,v,k)=>s+v*G[Math.floor(k/3)][k%3],0),A11=sum(Y2),A22=sum(X2),A12=sum(XY);
+ const r3=v=>Math.round(v*1000)/1000,det=r3(A11)*r3(A22)-r3(A12)**2,tr=r3(A11)+r3(A22),C=det-0.04*tr*tr;
+ const terms=M=>M.flat().map((v,k)=>v?`${G[Math.floor(k/3)][k%3]}×${v}`:null).filter(Boolean).join(" + ");
+ let step=0;const S=[
+  ()=>`<div class="ft">점 a = (7,7) 주변 (빨간 칸 = a 중심 3×3). dx = 오른쪽 − 왼쪽, dy = 아래 − 위</div><div class="gridrow"><div class="big">${F.map((row,y)=>row.map((v,x)=>`<span class="bc${v?" one":""}${Math.abs(y-y0)<=1&&Math.abs(x-x0)<=1?" ra":""}${y===y0&&x===x0?" ctr":""}">${v}</span>`).join("")).join("")}</div>${grid(DX,()=>"","① dx")}${grid(DY,()=>"","① dy")}</div>`,
+  ()=>`<div class="ft">② 같은 위치끼리 제곱하고 곱하기</div><div class="gridrow">${grid(X2,()=>"","dx²")}${grid(Y2,()=>"","dy²")}${grid(XY,()=>"","dy·dx")}${grid(G,()=>"","G (Gaussian)")}</div>`,
+  ()=>`<div class="ft">③ G와 같은 위치끼리 곱해서 모두 더하기 (0인 칸은 사라져요)</div><div class="calc">dy² 칸: ${terms(Y2)} = ${A11.toFixed(4)} → <b>${r3(A11)}</b><br>dx² 칸: ${terms(X2)} = ${A22.toFixed(4)} → <b>${r3(A22)}</b><br>dy·dx 칸: ${terms(XY)} = ${A12.toFixed(4)} → <b>${r3(A12)}</b></div><div class="calc">A = [ ${r3(A11)} &nbsp; ${r3(A12)} ; ${r3(A12)} &nbsp; ${r3(A22)} ]</div>`,
+  ()=>`<div class="ft">④ 코너 판단 (k = 0.04, 임계값 0.02)</div><div class="calc">det = ${r3(A11)}×${r3(A22)} − (${r3(A12)})² = ${det.toFixed(4)}<br>trace = ${r3(A11)} + ${r3(A22)} = ${tr.toFixed(3)}<br>C = ${det.toFixed(4)} − 0.04 × ${tr.toFixed(3)}² ≈ <b>${C.toFixed(3)}</b> ${C>0.02?"> 0.02 → 코너 ✔":"≤ 0.02 → 코너 아님"}</div>`];
+ stepper(el,S.length,k=>S[k](),"first");
+},
 dcac(el){
  const W=300,H=150,o=20,mid=H/2+10,wave=[...Array(61)].map((_,k)=>{const x=o+k*(W-2*o)/60;return x+","+(mid-38*Math.sin(k/60*4*Math.PI))}).join(" ");
  const panel=(t,sub,body,col)=>`<div class="dcp"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t}"><rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="var(--code)"/><line x1="${o}" y1="${H-18}" x2="${W-o}" y2="${H-18}" stroke="var(--mute)"/><line x1="${o}" y1="22" x2="${o}" y2="${H-18}" stroke="var(--mute)"/><text x="${o+4}" y="20" font-size="12" fill="var(--mute)">값</text><text x="${W-o-10}" y="${H-5}" font-size="12" fill="var(--mute)">t</text>${body}</svg><div class="dct"><b style="color:${col}">${t}</b><br>${sub}</div></div>`;
@@ -817,7 +857,9 @@ const PFIG={
  "p-log-edge":[["logPairs",{n:LOGRED,T:1}]],
  "p-open-conn":[["chain",{A:BRIDGE,rows:[["Opening (깎기 → 불리기)",["ero","dil"]],["Closing (불리기 → 깎기)",["dil","ero"]]],note:"가운데 한 칸짜리 다리가 Opening에서는 끊어지고(연결 감소), Closing에서는 남아요."}]],
  "p-ero-dil-draw":[["chain",{A:HWA,rows:[["Opening",["ero","dil"]],["Closing",["dil","ero"]]]}]],
- "p-corner-ox":[["ssd",{pt:"a",dir:[0,1]}]]
+ "p-corner-ox":[["ssd",{pt:"a",dir:[0,1]}]],
+ "p-moravec-why":[["ssd",{pt:"a",dir:[0,1]}]],
+ "p-harris-a":[["harris",{}]]
 };
 const SFIG={
  ch04:[["dcac",{}],["basis",{}],["butterfly",{f:[0,1,2,3,3,2,1,0]}],["barsCmp",{title:"8×8 DCT 곱셈 횟수",items:[["2D 직접",8192,"var(--acc)"],["1D 두 번",1024,"#1d9a5b"],["Fast 1D DCT 8줄×2",320,"#2a6fdb"]],note:"Fast 1D DCT는 8점에 곱셈 20번 → 가로 8줄 + 세로 8줄 = 320번"}]],
@@ -871,8 +913,9 @@ function sumView(){
   c.secs.map(([t,it])=>`<div class="sec"><h3>${t}</h3>${list(it)}</div>`).join("")+
   `<div class="chips">${c.qs.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
 }
+const pno=p=>{const i=PAST.indexOf(p);return i>=0?`기출 ${i+1}`:p.no};
 function card(p){
- return `<div class="prob" id="${p.id}"><div class="hd"><span class="tag">${p.no}</span><span class="tag src">${esc(p.src)}</span><h3>${p.title}</h3>${IMGS[p.id]?`<button type="button" class="imgb" data-img="${p.id}">${p.id==="hw22"?"원본 보기 (내 풀이)":"교수님 풀이 원본 보기"}</button>`:""}</div>
+ return `<div class="prob" id="${p.id}"><div class="hd"><span class="tag">${pno(p)}</span><span class="tag src">${esc(p.src)}</span><h3>${p.title}</h3>${IMGS[p.id]?`<button type="button" class="imgb" data-img="${p.id}">${p.id==="hw22"?"원본 보기 (내 풀이)":"교수님 풀이 원본 보기"}</button>`:""}</div>
  <div class="lab">문제</div><div class="qbox">${p.q}</div>
  <div class="lab">풀이 방식</div><div class="steps">${list(p.steps,"ol")}</div>${figPh(PFIG[p.id])}
  <div class="ans${hideAns?" hide":""}"><div class="lab">정답</div><div class="val">${p.ans.startsWith("CODE:")?`<pre>${esc(p.ans.slice(5))}</pre>`:p.ans}</div></div>
@@ -904,7 +947,7 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;seg=b.dataset.s;saveUI();show();$("view").scrollIntoView({block:"start",behavior:"smooth"})});
 $("view").addEventListener("click",e=>{
  const q=e.target.closest("[data-q]");if(q){$("q").value=q.dataset.q;ask();return}
- const a=e.target.closest("[data-ask]");if(a){const p=[...HW,...PAST].find(x=>x.id===a.dataset.ask);$("q").value=`[${p.no} ${plain(p.title)}] `;$("q").focus();$("qa").scrollIntoView({block:"nearest",behavior:"smooth"});return}
+ const a=e.target.closest("[data-ask]");if(a){const p=[...HW,...PAST].find(x=>x.id===a.dataset.ask);$("q").value=`[${pno(p)} ${plain(p.title)}] `;$("q").focus();$("qa").scrollIntoView({block:"nearest",behavior:"smooth"});return}
  if(e.target.id==="hideBtn"){hideAns=!hideAns;show();return}
  const h=e.target.closest(".ans.hide .val");if(h){h.parentElement.classList.remove("hide");return}
  const eq=e.target.closest("[data-edq]");if(eq){openEdit(eq.dataset.edq,eq.closest("details").querySelector(".edbox"),eq.closest("details").querySelector(".aa"));return}
@@ -1012,7 +1055,7 @@ function renderChat(){
 }
 function bubble(cls,text,who){const d=document.createElement("div");d.className="msg "+cls;if(who){const t=document.createElement("span");t.className="who";t.textContent=who;d.append(t)}const s=document.createElement("span");s.textContent=text;d.append(s);$("chat").append(d);$("chat").scrollTop=1e9;return s}
 
-function probText(p){return `[${p.no} ${plain(p.title)} (${p.ch}, ${p.src})]\n문제: ${plain(p.q)}\n풀이: ${p.steps.map(plain).join(" / ")}\n정답: ${plain(p.ans)}\n기억하기: ${plain(p.tip)}`}
+function probText(p){return `[${pno(p)} ${plain(p.title)} (${p.ch}, ${p.src})]\n문제: ${plain(p.q)}\n풀이: ${p.steps.map(plain).join(" / ")}\n정답: ${plain(p.ans)}\n기억하기: ${plain(p.tip)}`}
 function notesText(c){return `[${c.id} ${c.title}]\n${plain(c.one)}\n시험 포인트: ${c.exam.map(plain).join(" / ")}\n`+c.secs.map(([t,it])=>`- ${t}: `+it.map(plain).join(" / ")).join("\n")}
 function offline(q){
  const words=q.toLowerCase().split(/[\s,.?!\[\]()]+/).filter(w=>w.length>1);
