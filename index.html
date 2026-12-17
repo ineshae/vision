@@ -690,6 +690,44 @@ butterfly(el,o){
  el.innerHTML=`<div class="ft">f(0)~f(7) 숫자를 바꿔 보세요. 흐름 그림과 답이 바로 바뀌어요.</div><div class="inp8">${f.map((v,i)=>`<label>f(${i})<input type="number" inputmode="numeric" id="${o.id}-${i}" value="${v}"></label>`).join("")}</div><div class="out"></div>`;
  el.addEventListener("input",e=>{const i=+e.target.id.split("-").pop();f[i]=Number(e.target.value)||0;draw()});draw();
 },
+medprac(el){
+ const P=[{n:"문제 1",x:[12,15,200,14,13],pad:"none",t:"패딩 없이 1×3 Median 필터를 적용하세요."},
+ {n:"문제 2",x:[50,0,52,255,49],pad:"rep",t:"Replicate 패딩 후 1×3 Median 필터를 적용하세요. (0과 255가 섞인 소금·후추 노이즈)"},
+ {n:"문제 3",x:[8,9,255,7],pad:"zero",t:"Zero 패딩 후 1×3 Median 필터를 적용하세요."},
+ {n:"문제 4",x:[100,100,250,100,100,30,100],pad:"rep",t:"Replicate 패딩 후 1×3 Median 필터를 적용하세요. 튀는 점이 2개예요."}];
+ let cur=0,k=-1;const q=s=>el.querySelector(s);
+ const pdd=p=>p.pad==="zero"?[0,...p.x,0]:p.pad==="rep"?[p.x[0],...p.x,p.x[p.x.length-1]]:p.x.slice();
+ const outs=p=>{const a=pdd(p),o=[];for(let i=0;i<a.length-2;i++)o.push([a[i],a[i+1],a[i+2]].sort((m,n)=>m-n)[1]);return o};
+ el.innerHTML=`<div class="ft">1D Median 연습 (시험은 1D로 낸다고 하셨어요). 상자 3칸만 따로 줄 세워 가운데를 고르고, 결과는 상자가 움직인 순서대로 적어요. 결과를 다시 줄 세우면 안 돼요!</div>
+ <div class="nav mpb"></div><div class="calc mq"></div>
+ <div class="rl"><div class="rlt">입력</div><div class="cells min"></div></div>
+ <div class="rl"><div class="rlt mpl"></div><div class="cells mpd"></div></div>
+ <div class="rl"><div class="rlt">내 답 (빈칸에 숫자)</div><div class="cells man"></div></div>
+ <div class="nav"><button type="button" data-a="chk">채점</button><button type="button" data-a="nx">다음 칸 ▶</button><button type="button" data-a="all">풀이 전부 보기</button><button type="button" data-a="rs">처음부터</button></div>
+ <div class="mmsg" style="min-height:22px;font-size:15px"></div><div class="calc mst"></div><div class="cells mout"></div>`;
+ const cl=(arr,f)=>arr.map((v,i)=>`<span class="c ${f?f(i):""}">${v}</span>`).join("");
+ const load=i=>{cur=i;k=-1;const p=P[i],a=pdd(p),o=outs(p);
+  q(".mpb").innerHTML=P.map((x,j)=>`<button type="button" data-i="${j}" aria-pressed="${j===i}">${x.n}</button>`).join("");
+  q(".mq").textContent=p.t;q(".min").innerHTML=cl(p.x);
+  q(".mpl").textContent=p.pad==="none"?"패딩 없음 → 양 끝은 계산 못 해서 결과가 2칸 줄어요":p.pad==="rep"?"Replicate 패딩 (초록 = 끝값 복사)":"Zero 패딩 (초록 = 0)";
+  q(".mpd").innerHTML=cl(a,j=>p.pad!=="none"&&(j===0||j===a.length-1)?"pad":"");
+  q(".man").innerHTML=o.map((_,j)=>`<input class="mai" inputmode="numeric" aria-label="${j+1}번째 답" style="width:56px;min-height:40px;text-align:center;font-size:16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">`).join("");
+  q(".mmsg").textContent="";q(".mst").textContent="‘다음 칸 ▶’을 누르면 상자가 한 칸씩 움직여요.";q(".mout").innerHTML=""};
+ const step=()=>{const p=P[cur],a=pdd(p),o=outs(p);if(k>=o.length-1){q(".mst").textContent="끝! 답: "+o.join(" ");return}k++;
+  q(".mpd").innerHTML=cl(a,j=>(p.pad!=="none"&&(j===0||j===a.length-1)?"pad ":"")+(j>=k&&j<k+3?"win":""));
+  const w=[a[k],a[k+1],a[k+2]],s2=w.slice().sort((m,n)=>m-n);
+  q(".mst").innerHTML=`${k+1}번째 상자: ${w.join(", ")} → 작은 수부터 ${s2.map((v,j)=>j===1?`<b>${v}</b>`:v).join(", ")} → 가운데 = <b>${s2[1]}</b>`;
+  q(".mout").innerHTML=cl(o.map((v,j)=>j<=k?v:"?"),j=>j===k?"now":j>k?"dim":"")};
+ el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.i)load(+b.dataset.i);
+  const a=b.dataset.a;if(a==="nx")step();if(a==="all"){const o=outs(P[cur]);while(k<o.length-1)step()}if(a==="rs")load(cur);
+  if(a==="chk"){const o=outs(P[cur]),ins=[...el.querySelectorAll(".mai")];
+   if(ins.some(i=>i.value.trim()==="")){q(".mmsg").innerHTML='<span style="color:var(--acc)">빈칸을 모두 채운 다음 채점하세요.</span>';return}
+   let r=0;ins.forEach((i,j)=>{const g=+i.value===o[j];if(g)r++;i.style.borderColor=g?"#1d9a5b":"#e0115f"});
+   q(".mmsg").innerHTML=r===o.length?`<span style="color:#1d9a5b">전부 맞았어요! (${r}/${o.length})</span>`:`<span style="color:var(--acc)">${o.length}칸 중 ${r}칸 맞았어요. ‘다음 칸 ▶’으로 확인해 보세요.</span>`}});
+ el.addEventListener("input",()=>{q(".mmsg").textContent=""});
+ load(0);
+},
 dcac(el){
  const W=300,H=150,o=20,mid=H/2+10,wave=[...Array(61)].map((_,k)=>{const x=o+k*(W-2*o)/60;return x+","+(mid-38*Math.sin(k/60*4*Math.PI))}).join(" ");
  const panel=(t,sub,body,col)=>`<div class="dcp"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t}"><rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="var(--code)"/><line x1="${o}" y1="${H-18}" x2="${W-o}" y2="${H-18}" stroke="var(--mute)"/><line x1="${o}" y1="22" x2="${o}" y2="${H-18}" stroke="var(--mute)"/><text x="${o+4}" y="20" font-size="12" fill="var(--mute)">값</text><text x="${W-o-10}" y="${H-5}" font-size="12" fill="var(--mute)">t</text>${body}</svg><div class="dct"><b style="color:${col}">${t}</b><br>${sub}</div></div>`;
@@ -756,7 +794,7 @@ const PFIG={
  hw13:[["sigma",{}]],
  hw14:[["row1d",{x:[110,132,144,151,119],pad:"zero",op:"box"}],["row1d",{x:[110,132,144,151,119],pad:"rep",op:"box"}]],
  hw15:[["row1d",{x:[100,100,120,100,100],pad:"rep",op:"box",sharp:"lpf",k:1}]],
- hw16:[["median2d",{g:[[4,4,3,5],[2,255,3,4],[5,2,4,4]]}]],
+ hw16:[["median2d",{g:[[4,4,3,5],[2,255,3,4],[5,2,4,4]]}],["medprac",{}]],
  hw17:[["row1d",{x:[10,10,10,10,20,20,20,12,12,12],pad:"rep",op:"lap"}]],
  hw18:[["row1d",{x:[10,10,10,10,20,20,20,12,12,12],pad:"none",op:"lap",sharp:"lap"}]],
  hw19:[["logPairs",{n:LOG19,T:1}]],
@@ -765,7 +803,7 @@ const PFIG={
  hw22:[["ssd",{pt:"a",dir:[0,1]}]],
  "p-dct-mul":[["barsCmp",{title:"곱셈 횟수 비교",items:[["4×4 2D 직접",512,"var(--acc)"],["4×4 1D 두 번",128,"#1d9a5b"],["8×8 2D 직접",8192,"var(--acc)"],["8×8 1D 두 번",1024,"#1d9a5b"]],note:"막대 길이 = 곱셈 횟수. 1D 두 번이 4×4에서 4배, 8×8에서 8배 적어요 (N배 적음)."}]],
  "p-dct":[["dcac",{}],["dctcos",{}],["butterfly",{f:[0,1,2,3,3,2,1,0]}]],
- "p-median-rep":[["row1d",{x:[10,12,255,11,13],pad:"rep",op:"median"}]],
+ "p-median-rep":[["row1d",{x:[10,12,255,11,13],pad:"rep",op:"median"}],["medprac",{}]],
  "p-median-lpf":[["noise",{x:[10,10,10,255,10,10,10]}]],
  "p-box":[["row1d",{x:[30,60,90],pad:"rep",op:"box"}]],
  "p-lpf-sharp":[["row1d",{x:[100,100,120,100,100],pad:"rep",op:"box",sharp:"lpf",k:1,start:"all"}]],
@@ -784,7 +822,7 @@ const PFIG={
 const SFIG={
  ch04:[["dcac",{}],["basis",{}],["butterfly",{f:[0,1,2,3,3,2,1,0]}],["barsCmp",{title:"8×8 DCT 곱셈 횟수",items:[["2D 직접",8192,"var(--acc)"],["1D 두 번",1024,"#1d9a5b"],["Fast 1D DCT 8줄×2",320,"#2a6fdb"]],note:"Fast 1D DCT는 8점에 곱셈 20번 → 가로 8줄 + 세로 8줄 = 320번"}]],
  "ch05-1":[["conv2d",{g:[[2,2,2,2],[5,5,6,6],[6,7,7,7],[8,7,9,9]],k:[[1,1,1],[1,2,1],[1,1,1]]}]],
- "ch05-2":[["row1d",{x:[110,132,144,151,119],pad:"zero",op:"box"}],["noise",{x:[10,10,10,255,10,10,10]}]],
+ "ch05-2":[["medprac",{}],["row1d",{x:[110,132,144,151,119],pad:"zero",op:"box"}],["noise",{x:[10,10,10,255,10,10,10]}]],
  "ch06-1":[["row1d",{x:[10,10,10,10,20,20,20,12,12,12],pad:"rep",op:"lap"}]],
  "ch06-2":[["sobel",{p:[10,10,50,10,10,50,10,10,50],id:"sb0"}],["logPairs",{n:LOGRED,T:1}]],
  ch07:[["morph",{A:HWA,op:"ero"}],["chain",{A:BRIDGE,rows:[["Opening",["ero","dil"]],["Closing",["dil","ero"]]]}]],
